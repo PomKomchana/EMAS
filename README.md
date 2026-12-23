@@ -110,10 +110,10 @@ The screens show test data, and photos of people are blurred.
 
 | Member | Responsibilities |
 | --- | --- |
-| [@PomKomchana](https://github.com/PomKomchana) | Team lead overseeing all work, the full staff-side system for managing problems, problem reporting, building detection, Flutter and Firebase setup, UI |
-| [@yuy02](https://github.com/yuy02) | Home page and map, login, announcements, notifications, emergency contacts, UI |
-| [@kearttisak54-cpu](https://github.com/kearttisak54-cpu) | First version of the admin pages, documentation, presentation slides |
-| [@praewatankun9012-bit](https://github.com/praewatankun9012-bit) | First version of the profile page, documentation, presentation slides |
+| [@PomKomchana](https://github.com/PomKomchana) | **Lead Developer**, overseeing all development, admin dashboard and report management, report form with location pinning, report list and detail pages, map modes, home page map (with @yuy02), building detection and boundary data, sign-up, announcements (with @yuy02), Flutter and Firebase setup, UI/UX |
+| [@yuy02](https://github.com/yuy02) | **Developer**, user-side home page and menu, home page map with report pins and pop-up details (with @PomKomchana), login, announcements (with @PomKomchana), push notifications, image zoom, emergency contacts, profile editing, loading screen, UI/UX |
+| [@kearttisak54-cpu](https://github.com/kearttisak54-cpu) | **Project Manager**, came up with the original idea, first version of the admin side (login, dashboard, report list and details, news management), UI/UX, documentation, presentation slides |
+| [@praewatankun9012-bit](https://github.com/praewatankun9012-bit) | **UI/UX Designer & Documentation**, main author of the research report, first version of the profile page, presentation slides |
 
 ## Run it locally
 
