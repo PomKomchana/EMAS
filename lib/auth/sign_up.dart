@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../shared/constants/emas_colors.dart';
+import '../shared/l10n/app_language.dart';
+import '../shared/widgets/motion.dart';
 
 const usersCollection = 'users';
 const defaultNewUserRole = 'user';
@@ -10,35 +12,35 @@ const defaultNewUserRole = 'user';
 const minPasswordLength = 6;
 
 String? validateFirstName(String? value) {
-  if (value == null || value.trim().isEmpty) return 'กรุณากรอกชื่อ';
+  if (value == null || value.trim().isEmpty) return tr('กรุณากรอกชื่อ');
   return null;
 }
 
 String? validateLastName(String? value) {
-  if (value == null || value.trim().isEmpty) return 'กรุณากรอกนามสกุล';
+  if (value == null || value.trim().isEmpty) return tr('กรุณากรอกนามสกุล');
   return null;
 }
 
 String? validateEmail(String? value) {
-  if (value == null || value.trim().isEmpty) return 'กรุณากรอกอีเมล';
+  if (value == null || value.trim().isEmpty) return tr('กรุณากรอกอีเมล');
   final emailPattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-  if (!emailPattern.hasMatch(value.trim())) return 'รูปแบบอีเมลไม่ถูกต้อง';
+  if (!emailPattern.hasMatch(value.trim())) return tr('รูปแบบอีเมลไม่ถูกต้อง');
   return null;
 }
 
 String? validatePhone(String? value) {
-  if (value == null || value.trim().isEmpty) return 'กรุณากรอกเบอร์โทรศัพท์';
+  if (value == null || value.trim().isEmpty) return tr('กรุณากรอกเบอร์โทรศัพท์');
   final digitsOnly = value.replaceAll(RegExp(r'[^0-9]'), '');
   if (digitsOnly.length < 9 || digitsOnly.length > 10) {
-    return 'เบอร์โทรศัพท์ไม่ถูกต้อง';
+    return tr('เบอร์โทรศัพท์ไม่ถูกต้อง');
   }
   return null;
 }
 
 String? validatePassword(String? value) {
-  if (value == null || value.isEmpty) return 'กรุณากรอกรหัสผ่าน';
+  if (value == null || value.isEmpty) return tr('กรุณากรอกรหัสผ่าน');
   if (value.length < minPasswordLength) {
-    return 'ต้องมีอย่างน้อย $minPasswordLength ตัว';
+    return tr('ต้องมีอย่างน้อย {0} ตัว', [minPasswordLength]);
   }
   return null;
 }
@@ -47,8 +49,8 @@ FormFieldValidator<String> validateConfirmPassword(
   String Function() getOriginalPassword,
 ) {
   return (value) {
-    if (value == null || value.isEmpty) return 'กรุณายืนยันรหัสผ่าน';
-    if (value != getOriginalPassword()) return 'รหัสผ่านไม่ตรงกัน';
+    if (value == null || value.isEmpty) return tr('กรุณายืนยันรหัสผ่าน');
+    if (value != getOriginalPassword()) return tr('รหัสผ่านไม่ตรงกัน');
     return null;
   };
 }
@@ -56,15 +58,15 @@ FormFieldValidator<String> validateConfirmPassword(
 String mapAuthErrorToMessage(String code) {
   switch (code) {
     case 'email-already-in-use':
-      return 'อีเมลนี้มีผู้ใช้งานแล้ว';
+      return tr('อีเมลนี้มีผู้ใช้งานแล้ว');
     case 'invalid-email':
-      return 'รูปแบบอีเมลไม่ถูกต้อง';
+      return tr('รูปแบบอีเมลไม่ถูกต้อง');
     case 'weak-password':
-      return 'รหัสผ่านไม่ปลอดภัยเพียงพอ';
+      return tr('รหัสผ่านไม่ปลอดภัยเพียงพอ');
     case 'network-request-failed':
-      return 'การเชื่อมต่อเครือข่ายมีปัญหา กรุณาลองใหม่';
+      return tr('การเชื่อมต่อเครือข่ายมีปัญหา กรุณาลองใหม่');
     default:
-      return 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง';
+      return tr('เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง');
   }
 }
 
@@ -256,7 +258,7 @@ class SignupLoginLink extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text('มีบัญชีอยู่แล้ว?', style: TextStyle(color: Colors.black54)),
+        Text(tr('มีบัญชีอยู่แล้ว?'), style: TextStyle(color: Colors.black54)),
         TextButton(
           onPressed: onTap,
           child: const Text(
@@ -345,7 +347,7 @@ class _SignUpPageState extends State<SignUpPage> {
       // Firestore write (or anything else) failed after Auth succeeded.
       // Roll back the Auth user so we don't leave an orphaned account.
       await _rollbackAuthUser(credential);
-      setState(() => _error = 'เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่');
+      setState(() => _error = tr('เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่'));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -359,8 +361,8 @@ class _SignUpPageState extends State<SignUpPage> {
 
   void _showSuccessAndReturnToLogin() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('สร้างบัญชีสำเร็จ กรุณาเข้าสู่ระบบ'),
+      SnackBar(
+        content: Text(tr('สร้างบัญชีสำเร็จ กรุณาเข้าสู่ระบบ')),
         backgroundColor: Colors.green,
       ),
     );
@@ -375,7 +377,7 @@ class _SignUpPageState extends State<SignUpPage> {
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-          child: Form(
+          child: FadeSlideIn(child: Form(
             key: _formKey,
             child: Column(
               children: [
@@ -389,7 +391,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     Expanded(
                       child: SignupTextField(
                         controller: _firstNameController,
-                        label: 'ชื่อ',
+                        label: tr('ชื่อ'),
                         icon: Icons.person_outline,
                         validator: validateFirstName,
                       ),
@@ -398,7 +400,7 @@ class _SignUpPageState extends State<SignUpPage> {
                     Expanded(
                       child: SignupTextField(
                         controller: _lastNameController,
-                        label: 'นามสกุล',
+                        label: tr('นามสกุล'),
                         icon: Icons.person_outline,
                         validator: validateLastName,
                       ),
@@ -409,7 +411,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
                 SignupTextField(
                   controller: _emailController,
-                  label: 'อีเมล',
+                  label: tr('อีเมล'),
                   icon: Icons.email_outlined,
                   keyboardType: TextInputType.emailAddress,
                   validator: validateEmail,
@@ -418,7 +420,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
                 SignupTextField(
                   controller: _phoneController,
-                  label: 'เบอร์โทรศัพท์',
+                  label: tr('เบอร์โทรศัพท์'),
                   icon: Icons.phone_outlined,
                   keyboardType: TextInputType.phone,
                   validator: validatePhone,
@@ -427,7 +429,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
                 SignupPasswordField(
                   controller: _passwordController,
-                  label: 'รหัสผ่าน',
+                  label: tr('รหัสผ่าน'),
                   obscure: _obscurePassword,
                   onToggleObscure: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
@@ -437,7 +439,7 @@ class _SignUpPageState extends State<SignUpPage> {
 
                 SignupPasswordField(
                   controller: _confirmPasswordController,
-                  label: 'ยืนยันรหัสผ่าน',
+                  label: tr('ยืนยันรหัสผ่าน'),
                   obscure: _obscureConfirmPassword,
                   onToggleObscure: () => setState(
                     () => _obscureConfirmPassword = !_obscureConfirmPassword,
@@ -457,7 +459,7 @@ class _SignUpPageState extends State<SignUpPage> {
                 SignupLoginLink(onTap: () => Navigator.pop(context)),
               ],
             ),
-          ),
+          )),
         ),
       ),
     );

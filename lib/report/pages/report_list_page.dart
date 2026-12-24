@@ -8,6 +8,7 @@ import 'report_detail_page.dart';
 import '../../shared/constants/emas_colors.dart';
 import '../../shared/constants/report_constants.dart';
 import '../../shared/utils/thai_date.dart';
+import '../../shared/l10n/app_language.dart';
 
 /// Lists all submitted reports. Two tabs ("ทั้งหมด" / "ของฉัน") + status/severity/scope filter
 /// AppBar is now owned by MainPage — this page only renders the tab bar + list body
@@ -232,8 +233,8 @@ class _ReportListPageState extends State<ReportListPage>
         icon: const Icon(Icons.menu),
         onPressed: widget.onMenuTap,
       ),
-      title: const Text(
-        'รายการแจ้งปัญหา',
+      title: Text(
+        tr('รายการแจ้งปัญหา'),
         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
       ),
       flexibleSpace: Container(
@@ -286,9 +287,9 @@ class _ReportListPageState extends State<ReportListPage>
           borderRadius: BorderRadius.circular(10),
         ),
         dividerColor: Colors.transparent,
-        tabs: const [
-          Tab(text: 'ทั้งหมด'),
-          Tab(text: 'ของฉัน'),
+        tabs: [
+          Tab(text: tr('ทั้งหมด')),
+          Tab(text: tr('ของฉัน')),
         ],
       ),
     );
@@ -299,7 +300,7 @@ class _ReportListPageState extends State<ReportListPage>
     final activeCount = (_filterStatus != null ? 1 : 0) +
         (_filterSeverity != null ? 1 : 0) +
         (_filterScope != null ? 1 : 0);
-    final label = activeCount == 0 ? 'ทุกสถานะ' : 'ตัวกรอง ($activeCount)';
+    final label = activeCount == 0 ? tr('ทุกสถานะ') : tr('ตัวกรอง ({0})', [activeCount]);
 
     return GestureDetector(
       onTap: _showFilterSheet,
@@ -358,8 +359,8 @@ class _ReportListPageState extends State<ReportListPage>
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'กรองตามสถานะ',
+                  Text(
+                    tr('กรองตามสถานะ'),
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 4),
@@ -368,25 +369,25 @@ class _ReportListPageState extends State<ReportListPage>
 
                   Divider(color: Colors.grey.shade200, height: 24, indent: 20, endIndent: 20),
 
-                  const Text(
-                    'กรองตามระดับความรุนแรง',
+                  Text(
+                    tr('กรองตามระดับความรุนแรง'),
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 4),
-                  _buildSeverityOptionTile(null, 'ทั้งหมด'),
+                  _buildSeverityOptionTile(null, tr('ทั้งหมด')),
                   for (final entry in severityLevels.entries)
-                    _buildSeverityOptionTile(entry.key, entry.value.label),
+                    _buildSeverityOptionTile(entry.key, tr(entry.value.label)),
 
                   Divider(color: Colors.grey.shade200, height: 24, indent: 20, endIndent: 20),
 
-                  const Text(
-                    'กรองตามผู้แจ้ง',
+                  Text(
+                    tr('กรองตามผู้แจ้ง'),
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                   ),
                   const SizedBox(height: 4),
-                  _buildScopeOptionTile(null, 'ทั้งหมด'),
-                  _buildScopeOptionTile('user', 'ผู้ใช้'),
-                  _buildScopeOptionTile('admin', 'แอดมิน'),
+                  _buildScopeOptionTile(null, tr('ทั้งหมด')),
+                  _buildScopeOptionTile('user', tr('ผู้ใช้')),
+                  _buildScopeOptionTile('admin', tr('แอดมิน')),
 
                   const SizedBox(height: 12),
                 ],
@@ -407,7 +408,7 @@ class _ReportListPageState extends State<ReportListPage>
             : Icons.radio_button_unchecked,
         color: emasColor,
       ),
-      title: Text(option ?? 'ทุกสถานะ'),
+      title: Text(tr(option ?? 'ทุกสถานะ')),
       onTap: () {
         setState(() => _filterStatus = option);
         Navigator.pop(context);
@@ -461,7 +462,7 @@ class _ReportListPageState extends State<ReportListPage>
         }
 
         if (snapshot.hasError) {
-          return Center(child: Text('เกิดข้อผิดพลาด: ${snapshot.error}'));
+          return Center(child: Text(tr('เกิดข้อผิดพลาด: {0}', [snapshot.error])));
         }
 
         final docs = _applyFilters(snapshot.data?.docs ?? []);
@@ -506,7 +507,7 @@ class _ReportListPageState extends State<ReportListPage>
           Icon(Icons.inbox_rounded, size: 64, color: Colors.grey.shade300),
           const SizedBox(height: 12),
           Text(
-            'ไม่มีรายการ',
+            tr('ไม่มีรายการ'),
             style: TextStyle(
               color: Colors.grey.shade500,
               fontSize: 16,
@@ -635,7 +636,7 @@ class _ReportListPageState extends State<ReportListPage>
           children: [
             Expanded(
               child: Text(
-                '$building $floor ห้อง $room',
+                tr('{0} {1} ห้อง {2}', [tr(building), floor, room]),
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
@@ -751,7 +752,7 @@ class _ReportListPageState extends State<ReportListPage>
                 ),
           const SizedBox(width: 4),
           Text(
-            severity.label,
+            tr(severity.label),
             style: TextStyle(
               color: severity.color,
               fontSize: 11,
@@ -768,7 +769,7 @@ class _ReportListPageState extends State<ReportListPage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: emasColor, borderRadius: BorderRadius.circular(20)),
-      child: const Text('ใหม่', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+      child: Text(tr('ใหม่'), style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
     );
   }
 
@@ -783,7 +784,7 @@ class _ReportListPageState extends State<ReportListPage>
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status,
+        tr(status),
         style: TextStyle(
           fontSize: 11,
           color: colors.fg,

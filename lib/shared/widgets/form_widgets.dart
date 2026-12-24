@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../constants/emas_colors.dart';
+import '../l10n/app_language.dart';
 
 /// WIDGETS: StyledDropdown
 /// Dropdown for ("เลือกอาคาร" / "เลือกชั้น")
@@ -49,7 +50,7 @@ class StyledDropdown extends StatelessWidget {
               .map((item) => DropdownMenuItem(
                     value: item,
                     child: Text(
-                      item,
+                      tr(item),
                       overflow: TextOverflow.ellipsis, // กันข้อความยาวล้นตอนแสดงค่าที่เลือก
                       maxLines: 1,
                     ),

@@ -8,6 +8,8 @@ import 'sign_up.dart';
 import '../../shared/services/push_notification_service.dart';
 
 import '../../shared/constants/emas_colors.dart';
+import '../shared/l10n/app_language.dart';
+import '../shared/widgets/motion.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -107,20 +109,20 @@ class _LoginPageState extends State<LoginPage> {
       setState(() {
         switch (e.code) {
           case 'user-not-found':
-            _error = 'ไม่พบบัญชีผู้ใช้นี้';
+            _error = tr('ไม่พบบัญชีผู้ใช้นี้');
             break;
           case 'wrong-password':
-            _error = 'รหัสผ่านไม่ถูกต้อง';
+            _error = tr('รหัสผ่านไม่ถูกต้อง');
             break;
           case 'invalid-email':
-            _error = 'รูปแบบอีเมลไม่ถูกต้อง';
+            _error = tr('รูปแบบอีเมลไม่ถูกต้อง');
             break;
           default:
-            _error = 'เกิดข้อผิดพลาด: ${e.message}';
+            _error = tr('เกิดข้อผิดพลาด: {0}', [e.message]);
         }
       });
     } catch (e) {
-      setState(() => _error = 'เกิดข้อผิดพลาด: $e');
+      setState(() => _error = tr('เกิดข้อผิดพลาด: {0}', [e]));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -145,7 +147,7 @@ class _LoginPageState extends State<LoginPage> {
             Center(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 28),
-                child: Form(
+                child: FadeSlideIn(child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -197,8 +199,8 @@ class _LoginPageState extends State<LoginPage> {
                         icon: Icons.email_outlined,
                         keyboardType: TextInputType.emailAddress,
                         validator: (v) {
-                          if (v == null || v.isEmpty) return 'กรุณากรอกอีเมล';
-                          if (!v.contains('@')) return 'รูปแบบอีเมลไม่ถูกต้อง';
+                          if (v == null || v.isEmpty) return tr('กรุณากรอกอีเมล');
+                          if (!v.contains('@')) return tr('รูปแบบอีเมลไม่ถูกต้อง');
                           return null;
                         },
                       ),
@@ -213,8 +215,8 @@ class _LoginPageState extends State<LoginPage> {
                             setState(() => _obscure = !_obscure),
                         validator: (v) {
                           if (v == null || v.isEmpty)
-                            return 'กรุณากรอกรหัสผ่าน';
-                          if (v.length < 6) return 'ต้องมีอย่างน้อย 6 ตัว';
+                            return tr('กรุณากรอกรหัสผ่าน');
+                          if (v.length < 6) return tr('ต้องมีอย่างน้อย 6 ตัว');
                           return null;
                         },
                       ),
@@ -291,8 +293,8 @@ class _LoginPageState extends State<LoginPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
-                            'ยังไม่มีบัญชี?',
+                          Text(
+                            tr('ยังไม่มีบัญชี?'),
                             style: TextStyle(color: Colors.black54),
                           ),
                           TextButton(
@@ -316,7 +318,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ],
                   ),
-                ),
+                )),
               ),
             ),
           ],

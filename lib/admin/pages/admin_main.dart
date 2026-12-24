@@ -9,6 +9,8 @@ import 'admin_report_detail.dart';
 import '../services/admin_service.dart';
 
 import '../../shared/constants/emas_colors.dart';
+import '../../shared/l10n/app_language.dart';
+import '../../shared/widgets/motion.dart';
 
 /// Admin shell: bottom nav across Dashboard / Report List / Announcements [AdminMainPage]
 class AdminMainPage extends StatefulWidget {
@@ -32,21 +34,21 @@ class _AdminMainPageState extends State<AdminMainPage> {
   ReportScopeFilter _reportListScope = ReportScopeFilter.all;
 
   /// Nav item metadata, used to build both destinations + track label [_navItems]
-  static const _navItems = [
+  static List<BottomNavigationBarItem> get _navItems => [
     BottomNavigationBarItem(
       icon: Icon(Icons.dashboard_outlined),
       activeIcon: Icon(Icons.dashboard_rounded),
-      label: 'แดชบอร์ด',
+      label: tr('แดชบอร์ด'),
     ),
     BottomNavigationBarItem(
       icon: Icon(Icons.list_alt_outlined),
       activeIcon: Icon(Icons.list_alt_rounded),
-      label: 'รายการแจ้งซ่อม',
+      label: tr('รายการแจ้งซ่อม'),
     ),
     BottomNavigationBarItem(
       icon: Icon(Icons.newspaper_outlined),
       activeIcon: Icon(Icons.newspaper_rounded),
-      label: 'ประกาศ',
+      label: tr('ประกาศ'),
     ),
   ];
 
@@ -110,12 +112,12 @@ class _AdminMainPageState extends State<AdminMainPage> {
               margin: const EdgeInsets.only(bottom: 18),
               decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(4)),
             ),
-            const Text('เพิ่มประกาศใหม่', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(tr('เพิ่มประกาศใหม่'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 18),
             _buildChooserOption(
               icon: Icons.campaign_rounded,
-              label: 'ข่าวสาร',
-              subtitle: 'ประกาศทั่วไปสำหรับผู้ใช้',
+              label: tr('ข่าวสาร'),
+              subtitle: tr('ประกาศทั่วไปสำหรับผู้ใช้'),
               onTap: () {
                 Navigator.pop(ctx);
                 _createNews();
@@ -124,8 +126,8 @@ class _AdminMainPageState extends State<AdminMainPage> {
             const SizedBox(height: 12),
             _buildChooserOption(
               icon: Icons.report_rounded,
-              label: 'แจ้งปัญหา',
-              subtitle: 'สร้างรายการแจ้งซ่อม',
+              label: tr('แจ้งปัญหา'),
+              subtitle: tr('สร้างรายการแจ้งซ่อม'),
               onTap: () {
                 Navigator.pop(ctx);
                 _createReport();
@@ -181,14 +183,14 @@ class _AdminMainPageState extends State<AdminMainPage> {
         ),
         foregroundColor: Colors.white,
       ),
-      body: _currentPage(),
+      body: FadeOnChange(trigger: _selectedIndex, child: _currentPage()),
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: emasColor,
         foregroundColor: Colors.white,
         elevation: 3,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('เพิ่มประกาศ', style: TextStyle(fontWeight: FontWeight.w600)),
+        label: Text(tr('เพิ่มประกาศ'), style: TextStyle(fontWeight: FontWeight.w600)),
         onPressed: _showCreateChooser,
       ),
       bottomNavigationBar: BottomNavigationBar(
@@ -275,7 +277,7 @@ class _AdminDashboard extends StatelessWidget {
       builder: (context, reportSnap) {
         if (reportSnap.hasError) {
           return Center(
-            child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล',
+            child: Text(tr('เกิดข้อผิดพลาดในการโหลดข้อมูล'),
                 style: TextStyle(color: Colors.red.shade400)),
           );
         }
@@ -316,13 +318,13 @@ class _AdminDashboard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildHeroCard(reportDocs.length),
+                  FadeSlideIn(child: _buildHeroCard(reportDocs.length)),
                   const SizedBox(height: 22),
 
-                  const Text('ภาพรวม',
+                  Text(tr('ภาพรวม'),
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
-                  Row(
+                  FadeSlideIn(index: 1, child: Row(
                     children: [
                       Expanded(
                         child: _StatCard(
@@ -354,16 +356,16 @@ class _AdminDashboard extends StatelessWidget {
                         ),
                       ),
                     ],
-                  ),
+                  )),
                   const SizedBox(height: 24),
 
-                  _TrendSection(reportDocs: reportDocs),
+                  FadeSlideIn(index: 2, child: _TrendSection(reportDocs: reportDocs)),
                   const SizedBox(height: 24),
 
-                  const Text('กิจกรรมล่าสุด',
+                  Text(tr('กิจกรรมล่าสุด'),
                       style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
-                  _buildActivityCard(context, activity),
+                  FadeSlideIn(index: 3, child: _buildActivityCard(context, activity)),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -387,7 +389,7 @@ class _AdminDashboard extends StatelessWidget {
       final ts = data['createdAt'];
       items.add(_ActivityItem(
         type: _ActivityType.report,
-        title: '${data['building'] ?? '-'} · ${data['floor'] ?? '-'}',
+        title: '${tr('${data['building'] ?? '-'}')} · ${data['floor'] ?? '-'}',
         subtitle: data['description'] ?? '-',
         time: ts is Timestamp ? ts.toDate() : null,
         status: data['status'],
@@ -427,10 +429,10 @@ class _AdminDashboard extends StatelessWidget {
     if (time == null) return '';
     final diff = DateTime.now().difference(time);
 
-    if (diff.inMinutes < 1) return 'เมื่อสักครู่';
-    if (diff.inMinutes < 60) return '${diff.inMinutes} นาทีที่แล้ว';
-    if (diff.inHours < 24) return '${diff.inHours} ชม.ที่แล้ว';
-    if (diff.inDays < 7) return '${diff.inDays} วันที่แล้ว';
+    if (diff.inMinutes < 1) return tr('เมื่อสักครู่');
+    if (diff.inMinutes < 60) return tr('{0} นาทีที่แล้ว', [diff.inMinutes]);
+    if (diff.inHours < 24) return tr('{0} ชม.ที่แล้ว', [diff.inHours]);
+    if (diff.inDays < 7) return tr('{0} วันที่แล้ว', [diff.inDays]);
     return '${time.day}/${time.month}/${time.year}';
   }
 
@@ -493,12 +495,12 @@ class _AdminDashboard extends StatelessWidget {
               margin: const EdgeInsets.only(bottom: 18),
               decoration: BoxDecoration(color: Colors.grey.shade300, borderRadius: BorderRadius.circular(4)),
             ),
-            Text('ดูรายการ "$status"', style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(tr('ดูรายการ "{0}"', [tr(status)]), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 18),
             _buildScopeOption(
               icon: Icons.apps_rounded,
-              label: 'ทั้งหมด',
-              subtitle: '${counts.total} รายการทั้งหมด',
+              label: tr('ทั้งหมด'),
+              subtitle: tr('{0} รายการทั้งหมด', [counts.total]),
               onTap: () {
                 Navigator.pop(ctx);
                 onOpenReportList(tabIndex, ReportScopeFilter.all);
@@ -507,8 +509,8 @@ class _AdminDashboard extends StatelessWidget {
             const SizedBox(height: 12),
             _buildScopeOption(
               icon: Icons.person_rounded,
-              label: 'ผู้ใช้',
-              subtitle: '${counts.user} รายการที่ผู้ใช้แจ้งเข้ามา',
+              label: tr('ผู้ใช้'),
+              subtitle: tr('{0} รายการที่ผู้ใช้แจ้งเข้ามา', [counts.user]),
               onTap: () {
                 Navigator.pop(ctx);
                 onOpenReportList(tabIndex, ReportScopeFilter.user);
@@ -517,8 +519,8 @@ class _AdminDashboard extends StatelessWidget {
             const SizedBox(height: 12),
             _buildScopeOption(
               icon: Icons.admin_panel_settings_rounded,
-              label: 'แอดมิน',
-              subtitle: '${counts.admin} รายการที่แอดมินสร้างเอง',
+              label: tr('แอดมิน'),
+              subtitle: tr('{0} รายการที่แอดมินสร้างเอง', [counts.admin]),
               onTap: () {
                 Navigator.pop(ctx);
                 onOpenReportList(tabIndex, ReportScopeFilter.admin);
@@ -565,7 +567,7 @@ class _AdminDashboard extends StatelessWidget {
                 child: const Icon(Icons.waving_hand_rounded, color: Colors.white, size: 22),
               ),
               const SizedBox(width: 12),
-              const Text('สวัสดี, Admin',
+              Text(tr('สวัสดี, Admin'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -574,7 +576,7 @@ class _AdminDashboard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text('รายการทั้งหมด $totalCount รายการ',
+          Text(tr('รายการทั้งหมด {0} รายการ', [totalCount]),
               style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: 13)),
         ],
       ),
@@ -595,7 +597,7 @@ class _AdminDashboard extends StatelessWidget {
           children: [
             Icon(Icons.history_rounded, size: 36, color: Colors.grey.shade300),
             const SizedBox(height: 10),
-            Text('ยังไม่มีกิจกรรม', style: TextStyle(color: Colors.grey.shade400)),
+            Text(tr('ยังไม่มีกิจกรรม'), style: TextStyle(color: Colors.grey.shade400)),
           ],
         ),
       );
@@ -697,7 +699,7 @@ class _AdminDashboard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(color: emasColor, borderRadius: BorderRadius.circular(20)),
-      child: const Text('ใหม่', style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w700)),
+      child: Text(tr('ใหม่'), style: TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w700)),
     );
   }
 
@@ -934,7 +936,7 @@ class _TrendSectionState extends State<_TrendSection> {
 
     final labels = List.generate(7, (i) {
       final d = now.subtract(Duration(days: 6 - i));
-      return _weekdayLabels[d.weekday - 1];
+      return tr(_weekdayLabels[d.weekday - 1]);
     });
 
     return _TrendData(counts: counts, labels: labels);
@@ -960,7 +962,7 @@ class _TrendSectionState extends State<_TrendSection> {
       counts[bucket]++;
     }
 
-    final labels = List.generate(bucketCount, (i) => 'สัปดาห์ ${i + 1}');
+    final labels = List.generate(bucketCount, (i) => tr('สัปดาห์ {0}', [i + 1]));
     return _TrendData(counts: counts, labels: labels);
   }
 
@@ -974,8 +976,8 @@ class _TrendSectionState extends State<_TrendSection> {
       children: [
         Row(
           children: [
-            const Expanded(
-              child: Text('แนวโน้มการแจ้งซ่อม',
+            Expanded(
+              child: Text(tr('แนวโน้มการแจ้งซ่อม'),
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             ),
             _buildModeToggle(),
@@ -1040,8 +1042,8 @@ class _TrendSectionState extends State<_TrendSection> {
               ),
               Row(
                 children: [
-                  Expanded(child: _buildPeriodChip(_TrendPeriod.week, 'สัปดาห์')),
-                  Expanded(child: _buildPeriodChip(_TrendPeriod.month, 'เดือน')),
+                  Expanded(child: _buildPeriodChip(_TrendPeriod.week, tr('สัปดาห์'))),
+                  Expanded(child: _buildPeriodChip(_TrendPeriod.month, tr('เดือน'))),
                 ],
               ),
             ],
@@ -1094,7 +1096,7 @@ class _TrendSectionState extends State<_TrendSection> {
             const Icon(Icons.calendar_month_rounded, size: 16, color: emasColor),
             const SizedBox(width: 6),
             Text(
-              '${_thaiMonths[_selectedMonth.month - 1]} ${_selectedMonth.year}',
+              '${tr(_thaiMonths[_selectedMonth.month - 1])} ${_selectedMonth.year}',
               style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: emasColorDarker),
             ),
             const SizedBox(width: 2),
@@ -1148,8 +1150,8 @@ class _TrendSectionState extends State<_TrendSection> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const SizedBox(height: 16),
-                      const Text(
-                        'เลือกเดือน-ปี',
+                      Text(
+                        tr('เลือกเดือน-ปี'),
                         style: TextStyle(
                           color: Colors.black87,
                           fontSize: 20,
@@ -1183,7 +1185,7 @@ class _TrendSectionState extends State<_TrendSection> {
                                     children: _thaiMonths.map((m) {
                                       return Center(
                                         child: Text(
-                                          m,
+                                          tr(m),
                                           style: const TextStyle(color: Colors.black87, fontSize: 15),
                                         ),
                                       );
@@ -1237,8 +1239,8 @@ class _TrendSectionState extends State<_TrendSection> {
                               });
                               Navigator.pop(ctx);
                             },
-                            child: const Text(
-                              'ยืนยัน',
+                            child: Text(
+                              tr('ยืนยัน'),
                               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                             ),
                           ),
@@ -1489,10 +1491,10 @@ class _StatCard extends StatelessWidget {
                   style: TextStyle(
                       fontSize: 20, fontWeight: FontWeight.bold, color: color)),
               const SizedBox(height: 2),
-              Text('ผู้ใช้/แอดมิน',
+              Text(tr('ผู้ใช้/แอดมิน'),
                   style: TextStyle(fontSize: 9.5, color: Colors.grey.shade400, fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
-              Text(title,
+              Text(tr(title),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 11, color: Colors.grey.shade600, fontWeight: FontWeight.w500)),
             ],

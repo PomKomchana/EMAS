@@ -3,6 +3,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../shared/constants/emas_colors.dart';
+import '../shared/l10n/app_language.dart';
+import '../shared/widgets/motion.dart';
 
 // Shows/edits the signed-in user's profile fields: firstName, lastName,
 /// phone, email. Reads/writes Firestore collection 'users/{uid}'.
@@ -85,13 +87,13 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('บันทึกข้อมูลสำเร็จ')));
+      ).showSnackBar(SnackBar(content: Text(tr('บันทึกข้อมูลสำเร็จ'))));
       Navigator.pop(context);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
+      ).showSnackBar(SnackBar(content: Text(tr('เกิดข้อผิดพลาด: {0}', [e]))));
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -106,32 +108,32 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
         backgroundColor: emasColor,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: const Text('โปรไฟล์'),
+        title: Text(tr('โปรไฟล์')),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : SafeArea(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
-                child: Form(
+                child: FadeSlideIn(child: Form(
                   key: _formKey,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildField(
-                        label: 'ชื่อ',
+                        label: tr('ชื่อ'),
                         controller: _firstNameCtrl,
                         icon: Icons.person_outline_rounded,
                       ),
                       const SizedBox(height: 16),
                       _buildField(
-                        label: 'นามสกุล',
+                        label: tr('นามสกุล'),
                         controller: _lastNameCtrl,
                         icon: Icons.badge_outlined,
                       ),
                       const SizedBox(height: 16),
                       _buildField(
-                        label: 'เบอร์โทร',
+                        label: tr('เบอร์โทร'),
                         controller: _phoneCtrl,
                         icon: Icons.phone_outlined,
                         keyboardType: TextInputType.phone,
@@ -139,14 +141,14 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
                           if (v == null || v.isEmpty) return null;
                           final digitsOnly = RegExp(r'^[0-9]{9,10}$');
                           if (!digitsOnly.hasMatch(v)) {
-                            return 'เบอร์โทรไม่ถูกต้อง';
+                            return tr('เบอร์โทรไม่ถูกต้อง');
                           }
                           return null;
                         },
                       ),
                       const SizedBox(height: 16),
                       _buildField(
-                        label: 'อีเมล',
+                        label: tr('อีเมล'),
                         controller: _emailCtrl,
                         icon: Icons.email_outlined,
                         enabled: false, // email tied to auth account
@@ -173,12 +175,12 @@ class _ProfileDetailPageState extends State<ProfileDetailPage> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text('บันทึก'),
+                              : Text(tr('บันทึก')),
                         ),
                       ),
                     ],
                   ),
-                ),
+                )),
               ),
             ),
     );

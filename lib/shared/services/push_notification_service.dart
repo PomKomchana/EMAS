@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'navigation_service.dart';
 import '../../report/pages/report_detail_page.dart';
+import '../l10n/app_language.dart';
 
 class NotifType {
   static const news = 'news';
@@ -26,7 +27,7 @@ class PushNotificationService {
       sound: true,
     );
 
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings('@drawable/ic_notification');
     const initSettings = InitializationSettings(android: androidInit);
     await _fln.initialize(initSettings);
 
@@ -118,9 +119,9 @@ class PushNotificationService {
   String _defaultTitle(String? type) {
     switch (type) {
       case NotifType.news:
-        return 'ประกาศใหม่';
+        return tr('ประกาศใหม่');
       case NotifType.report:
-        return 'แจ้งเตือนความเสี่ยงสูง';
+        return tr('แจ้งเตือนความเสี่ยงสูง');
       default:
         return 'EMAS';
     }

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../shared/constants/emas_colors.dart';
-import '../../shared/constants/map_constants.dart';
+import '../../shared/utils/thai_date.dart';
 import '../../shared/constants/report_constants.dart';
+import '../shared/l10n/app_language.dart';
+import '../shared/widgets/motion.dart';
 
 class ReportDetailSheet extends StatefulWidget {
   final Map<String, dynamic> report;
@@ -63,7 +65,7 @@ class _ReportDetailSheetState extends State<ReportDetailSheet> {
   @override
   Widget build(BuildContext context) {
     return Positioned.fill(
-      child: NotificationListener<DraggableScrollableNotification>(
+      child: FadeSlideIn(offset: const Offset(0, 0.25), child: NotificationListener<DraggableScrollableNotification>(
         onNotification: (notification) {
           /// [SHEET-DRAG-DOWN-TO-CLOSE] เมื่อผู้ใช้ลากลงมาต่ำกว่า threshold ให้ปิด sheet
           if (notification.extent <= _closeThreshold + 0.001) {
@@ -162,9 +164,9 @@ class _ReportDetailSheetState extends State<ReportDetailSheet> {
                         const SizedBox(width: 6),
                         Expanded(
                           child: Text(
-                            '${widget.report['building'] ?? '-'} · '
+                            '${tr('${widget.report['building'] ?? '-'}')} · '
                             '${widget.report['floor'] ?? '-'} · '
-                            'ห้อง ${widget.report['room'] ?? '-'}',
+                            '${tr('ห้อง {0}', [widget.report['room'] ?? '-'])}',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
@@ -189,7 +191,7 @@ class _ReportDetailSheetState extends State<ReportDetailSheet> {
                                 widget.report['severity'],
                               );
                               return _dotChip(
-                                severity.label,
+                                tr(severity.label),
                                 dotColor: severity.color,
                                 bg: severity.color.withOpacity(0.12),
                                 fg: severity.color,
@@ -202,14 +204,14 @@ class _ReportDetailSheetState extends State<ReportDetailSheet> {
                                 widget.report['status'] ?? ReportStatus.pending;
                             final colors = getStatusColors(status);
                             return _chip(
-                              status,
+                              tr(status),
                               bg: colors.bg,
                               color: colors.fg,
                             );
                           },
                         ),
                         _chip(
-                          widget.report['date'] ?? '-',
+                          shortenThaiDate(widget.report['dateTime'] ?? '-'),
                           bg: Colors.grey.shade200,
                           color: Colors.grey.shade700,
                           icon: Icons.calendar_today_outlined,
@@ -223,9 +225,9 @@ class _ReportDetailSheetState extends State<ReportDetailSheet> {
 
                     _sectionSimple(
                       icon: Icons.description_outlined,
-                      title: "รายละเอียดปัญหา",
+                      title: tr('รายละเอียดปัญหา'),
                       color: Colors.black87,
-                      text: widget.report['description'] ?? 'ไม่มีรายละเอียด',
+                      text: widget.report['description'] ?? tr('ไม่มีรายละเอียด'),
                     ),
                   ],
                 ),
@@ -233,7 +235,7 @@ class _ReportDetailSheetState extends State<ReportDetailSheet> {
             );
           },
         ),
-      ),
+      )),
     );
   }
 
@@ -281,7 +283,7 @@ class _ReportDetailSheetState extends State<ReportDetailSheet> {
             Icon(Icons.image_outlined, size: 32, color: Colors.grey.shade400),
             const SizedBox(height: 6),
             Text(
-              "ไม่มีรูปภาพ",
+              tr('ไม่มีรูปภาพ'),
               style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
             ),
           ],

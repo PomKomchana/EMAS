@@ -3,6 +3,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 
+import '../../shared/utils/report_contact.dart';
+
 /// All admin Firestore work for 'reports' and 'news'. User-side report
 /// creation stays in report_service.dart — this is admin-only. [AdminService]
 class AdminService {
@@ -139,7 +141,11 @@ class AdminService {
 
   /// Delete a report [deleteReport]
   Future<void> deleteReport(String reportId) {
-    return _reportsRef.doc(reportId).delete();
+    // Subcollections are not removed with their parent, so delete the contact too
+    final batch = FirebaseFirestore.instance.batch();
+    batch.delete(reportContactRef(reportId));
+    batch.delete(_reportsRef.doc(reportId));
+    return batch.commit();
   }
 
   /// Replace a report's photo [updateReportImage]

@@ -8,9 +8,11 @@ import '../services/admin_service.dart';
 
 import '../../shared/constants/emas_colors.dart';
 import '../../shared/constants/report_constants.dart';
+import '../../shared/utils/report_contact.dart';
 import '../../shared/utils/thai_date.dart';
 import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/buttons.dart';
+import '../../shared/l10n/app_language.dart';
 
 /// Report detail page — admin can edit status, severity, note, and photo [AdminReportDetailPage]
 class AdminReportDetailPage extends StatefulWidget {
@@ -37,6 +39,10 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
   late String _currentStatus;
   late String? _currentSeverity;
   bool _isSaving = false;
+
+  // Reporter name/phone — kept in a private doc, loaded after the page opens
+  String _username = '-';
+  String _phone = '-';
 
   // Snapshots of the original values, used to detect whether anything
   // actually changed before requiring a password confirmation on save.
@@ -70,6 +76,28 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
     _originalStatus = _currentStatus;
     _originalSeverity = _currentSeverity;
     _originalNote = _noteCtrl.text;
+
+    _loadContact();
+  }
+
+  /// Load the reporter's name and phone [_loadContact]
+  Future<void> _loadContact() async {
+    // Admin-created reports have no contact doc
+    if (widget.data['createdBy'] == 'admin') {
+      _username = '${widget.data['username'] ?? '-'}';
+      return;
+    }
+
+    try {
+      final contact = await loadReportContact(widget.reportId, widget.data);
+      if (!mounted) return;
+      setState(() {
+        _username = contact.username;
+        _phone = contact.phone;
+      });
+    } catch (e) {
+      debugPrint('Failed to load reporter contact: $e');
+    }
   }
 
   @override
@@ -91,13 +119,19 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
 
   /// Save status, severity, note, and photo. [_saveStatus]
   Future<void> _saveStatus() async {
+    // User reports start without a severity, so the admin must pick one first
+    if (_currentSeverity == null) {
+      _showSnack(tr('กรุณาเลือกระดับความรุนแรง'), Colors.red.shade600);
+      return;
+    }
+
     // Require password confirmation whenever there is any change to save.
     if (_hasChanges()) {
       final confirmed = await showDeleteConfirmDialog(
         context,
-        title: 'ยืนยันการบันทึกการเปลี่ยนแปลง',
-        message: 'กรุณากรอกรหัสผ่านเพื่อยืนยันการบันทึกการเปลี่ยนแปลงนี้',
-        confirmLabel: 'ยืนยันการเปลี่ยนแปลง',
+        title: tr('ยืนยันการบันทึกการเปลี่ยนแปลง'),
+        message: tr('กรุณากรอกรหัสผ่านเพื่อยืนยันการบันทึกการเปลี่ยนแปลงนี้'),
+        confirmLabel: tr('ยืนยันการเปลี่ยนแปลง'),
         icon: Icons.construction_rounded,
         isDanger: false,
       );
@@ -126,10 +160,10 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
 
       if (!mounted) return;
 
-      _showSnack('อัพเดทสำเร็จ ✓', Colors.green.shade600);
+      _showSnack(tr('อัพเดทสำเร็จ ✓'), Colors.green.shade600);
       Navigator.pop(context);
     } catch (e) {
-      _showSnack('เกิดข้อผิดพลาด: $e', Colors.red.shade600);
+      _showSnack(tr('เกิดข้อผิดพลาด: {0}', [e]), Colors.red.shade600);
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -140,8 +174,8 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
   Future<void> _deleteReport() async {
     final confirmed = await showDeleteConfirmDialog(
       context,
-      title: 'ยืนยันการลบ',
-      message: 'กรุณากรอกรหัสผ่านเพื่อยืนยันการลบรายการนี้ การกระทำนี้ไม่สามารถย้อนกลับได้',
+      title: tr('ยืนยันการลบ'),
+      message: tr('กรุณากรอกรหัสผ่านเพื่อยืนยันการลบรายการนี้ การกระทำนี้ไม่สามารถย้อนกลับได้'),
     );
 
     if (!confirmed) return;
@@ -150,10 +184,10 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
       await _adminService.deleteReport(widget.reportId);
 
       if (!mounted) return;
-      _showSnack('ลบแล้ว', Colors.red.shade700);
+      _showSnack(tr('ลบแล้ว'), Colors.red.shade700);
       Navigator.pop(context);
     } catch (e) {
-      _showSnack('ลบไม่ได้: $e', Colors.red.shade600);
+      _showSnack(tr('ลบไม่ได้: {0}', [e]), Colors.red.shade600);
     }
   }
 
@@ -182,7 +216,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined, color: emasColor),
-              title: const Text('เลือกจากคลังภาพ'),
+              title: Text(tr('เลือกจากคลังภาพ')),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -190,7 +224,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined, color: emasColor),
-              title: const Text('ถ่ายรูป'),
+              title: Text(tr('ถ่ายรูป')),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
@@ -284,8 +318,6 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
     final desc = '${data['description'] ?? '-'}';
     final status = data['status'] ?? ReportStatus.pending;
     final dateTime = data['dateTime'] ?? '-';
-    final username = '${data['username'] ?? '-'}';
-    final phone = '${data['phone'] ?? '-'}';
     final severityKey = data['severity'] as String?;
     final severity = getSeverityInfo(severityKey);
 
@@ -301,7 +333,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
               icon: const Icon(Icons.arrow_back_ios_new, size: 20),
               onPressed: () => Navigator.pop(context),
             ),
-            title: const Text('รายละเอียดการแจ้งปัญหา',
+            title: Text(tr('รายละเอียดการแจ้งปัญหา'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
             flexibleSpace: Container(
               decoration: BoxDecoration(
@@ -346,13 +378,13 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const CardHeader(icon: Icons.description_rounded, title: 'ข้อมูลปัญหา'),
+                      CardHeader(icon: Icons.description_rounded, title: tr('ข้อมูลปัญหา')),
                       const SizedBox(height: 12),
-                      _info(Icons.apartment_rounded, 'อาคาร', building),
-                      _info(Icons.layers_rounded, 'ชั้น', floor),
+                      _info(Icons.apartment_rounded, tr('อาคาร'), tr(building)),
+                      _info(Icons.layers_rounded, tr('ชั้น'), floor),
                       _info(
                         Icons.edit_note_rounded,
-                        'รายละเอียดปัญหา',
+                        tr('รายละเอียดปัญหา'),
                         desc,
                         valueColor: emasColorDarker,
                       ),
@@ -366,10 +398,10 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const CardHeader(icon: Icons.person_outline_rounded, title: 'ข้อมูลผู้แจ้ง'),
+                      CardHeader(icon: Icons.person_outline_rounded, title: tr('ข้อมูลผู้แจ้ง')),
                       const SizedBox(height: 12),
-                      _info(Icons.person_rounded, 'ชื่อ', username),
-                      _info(Icons.phone_rounded, 'เบอร์', phone),
+                      _info(Icons.person_rounded, tr('ชื่อ'), _username),
+                      _info(Icons.phone_rounded, tr('เบอร์'), _phone),
                     ],
                   ),
                 ),
@@ -380,7 +412,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const CardHeader(icon: Icons.flag_rounded, title: 'อัพเดทสถานะ'),
+                      CardHeader(icon: Icons.flag_rounded, title: tr('อัพเดทสถานะ')),
                       const SizedBox(height: 12),
                       Row(
                         children: [
@@ -400,7 +432,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const CardHeader(icon: Icons.priority_high_rounded, title: 'ระดับความรุนแรง'),
+                      CardHeader(icon: Icons.priority_high_rounded, title: tr('ระดับความรุนแรง')),
                       const SizedBox(height: 12),
                       _buildSeverityRow(),
                     ],
@@ -413,14 +445,14 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const CardHeader(icon: Icons.sticky_note_2_rounded, title: 'บันทึกของ Admin'),
+                      CardHeader(icon: Icons.sticky_note_2_rounded, title: tr('บันทึกของ Admin')),
                       const SizedBox(height: 12),
                       TextField(
                         controller: _noteCtrl,
                         maxLines: 4,
                         style: const TextStyle(fontSize: 14, height: 1.5),
                         decoration: InputDecoration(
-                          hintText: 'เช่น ส่งช่างไปแล้ว...',
+                          hintText: tr('เช่น ส่งช่างไปแล้ว...'),
                           hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -445,12 +477,12 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                           height: 20,
                           child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                         )
-                      : const Row(
+                      : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.save_rounded, size: 18),
                             SizedBox(width: 8),
-                            Text('บันทึกการเปลี่ยนแปลง', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                            Text(tr('บันทึกการเปลี่ยนแปลง'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                           ],
                         ),
                 ),
@@ -563,7 +595,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
         children: [
           Icon(Icons.image_outlined, size: 48, color: Colors.grey.shade400),
           const SizedBox(height: 8),
-          Text('ไม่มีรูปภาพ', style: TextStyle(color: Colors.grey.shade500)),
+          Text(tr('ไม่มีรูปภาพ'), style: TextStyle(color: Colors.grey.shade500)),
         ],
       ),
     );
@@ -586,7 +618,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
           children: [
             Expanded(
               child: Text(
-                '$building $floor ห้อง $room',
+                tr('{0} {1} ห้อง {2}', [tr(building), floor, room]),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -602,7 +634,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
           children: [
             _buildInfoChip(
               _statusIcon(status),
-              status,
+              tr(status),
               getStatusTextColor(status),
             ),
             const SizedBox(width: 8),
@@ -650,7 +682,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                 ),
           const SizedBox(width: 5),
           Text(
-            severity.label,
+            tr(severity.label),
             style: TextStyle(
               color: severity.color,
               fontSize: 12,
@@ -742,7 +774,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
             Icon(opt.icon, size: 18, color: isSelected ? opt.color : Colors.grey.shade400),
             const SizedBox(height: 6),
             Text(
-              opt.label,
+              tr(opt.label),
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -809,7 +841,7 @@ class _AdminReportDetailPageState extends State<AdminReportDetailPage> {
                   ),
             const SizedBox(height: 6),
             Text(
-              info.label,
+              tr(info.label),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,

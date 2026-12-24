@@ -142,7 +142,7 @@ const List<BuildingBoundary> campusBuildings = [
   ),
   BuildingBoundary(
     buildingCode: '11',
-    buildingName: 'อาคารผู้อำนวยการ',
+    buildingName: 'อาคารอำนวยการ',
     polygon: [
       LatLng(14.1058111, 100.9827669),
       LatLng(14.1055024, 100.9821972),
@@ -176,7 +176,7 @@ const List<BuildingBoundary> campusBuildings = [
   ),
   BuildingBoundary(
     buildingCode: '14',
-    buildingName: 'อาคารผลิดน้ำดื่ม',
+    buildingName: 'อาคารผลิตน้ำดื่ม',
     polygon: [
       LatLng(14.1069808, 100.984789),
       LatLng(14.1068944, 100.9846111),
@@ -815,7 +815,7 @@ const List<BuildingBoundary> campusBuildings = [
   ),
   BuildingBoundary(
     buildingCode: '73',
-    buildingName: 'รอระบาย', 
+    buildingName: 'บ่อระบาย', 
     polygon: [
       LatLng(14.100946, 100.9880237),
       LatLng(14.101435, 100.9874805),
@@ -885,7 +885,7 @@ const List<BuildingBoundary> campusBuildings = [
   ),
   BuildingBoundary(
     buildingCode: '81',
-    buildingName: 'อสถาบันวิจัย พัฒนา และสาธิตการศึกษา', 
+    buildingName: 'สถาบันวิจัย พัฒนา และสาธิตการศึกษา', 
     polygon: [
       LatLng(14.1085543, 100.977543),
       LatLng(14.1078318, 100.9761492),

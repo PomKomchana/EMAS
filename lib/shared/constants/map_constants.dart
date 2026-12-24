@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import '../l10n/app_language.dart';
 
 /// Map mode [MapMode]
 enum MapMode {
@@ -42,9 +43,9 @@ IconData mapModeIcon(MapMode mode) {
 String mapModeLabel(MapMode mode) {
   switch (mode) {
     case MapMode.normal:
-      return 'ปกติ';
+      return tr('ปกติ');
 
     case MapMode.satellite:
-      return 'ไอบริด';
+      return tr('ไอบริด');
   }
 }

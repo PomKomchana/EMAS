@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../constants/emas_colors.dart';
+import '../l10n/app_language.dart';
 
 /// WIDGETS: ChangeImageButton
 /// Pill overlaid on the picked image, reopens the image picker sheet ("เปลี่ยน")
@@ -24,12 +25,12 @@ class ChangeImageButton extends StatelessWidget {
               color: Colors.black.withOpacity(0.4),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(Icons.edit_rounded, size: 14, color: Colors.white),
                 SizedBox(width: 4),
                 Text(
-                  'เปลี่ยน',
+                  tr('เปลี่ยน'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 12,
@@ -74,7 +75,7 @@ class ImagePlaceholder extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'แตะเพื่อเพิ่มรูปภาพ',
+              tr('แตะเพื่อเพิ่มรูปภาพ'),
               style: TextStyle(
                 color: emasColor.withOpacity(0.8),
                 fontSize: 13,
@@ -83,7 +84,7 @@ class ImagePlaceholder extends StatelessWidget {
             ),
             const SizedBox(height: 2),
             Text(
-              'ถ่ายรูปหรือเลือกจากคลัง',
+              tr('ถ่ายรูปหรือเลือกจากคลัง'),
               style: TextStyle(color: Colors.grey.shade500, fontSize: 11),
             ),
           ],

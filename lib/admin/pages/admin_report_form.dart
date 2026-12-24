@@ -20,6 +20,7 @@ import '../../shared/widgets/glass_card.dart';
 import '../../shared/widgets/image_widgets.dart';
 import '../../shared/widgets/map_widgets.dart';
 import '../../shared/utils/geo_utils.dart';
+import '../../shared/l10n/app_language.dart';
 
 /// Bottom sheet: Admin. Resolves to `true` only when a report was actually
 /// saved (see AdminReportForm._submit) — `null`/`false` means the admin
@@ -55,6 +56,10 @@ class _AdminReportFormState extends State<AdminReportForm>
   final _imagePicker = ImagePicker();
   final _buildingTextController = TextEditingController();
   final _dateTimeController = TextEditingController();
+
+  /// Date text saved to Firestore, always in Thai. The controller above shows it
+  /// in the current language. [_dateTimeText]
+  String _dateTimeText = '';
 
   /// The actual DateTime value backing _dateTimeController, used when submitting to backend [_selectedDateTime]
   DateTime? _selectedDateTime;
@@ -218,7 +223,7 @@ void _onMapTapped(TapPosition tapPosition, LatLng tappedPosition) {
   if (!mapBounds.contains(tappedPosition)) {
     HapticFeedback.heavyImpact();
     _showSnackBar(
-      'กรุณาเลือกตำแหน่งภายใน มศว องครักษ์ เท่านั้น', Colors.red.shade700, Icons.warning_amber_rounded
+      tr('กรุณาเลือกตำแหน่งภายใน มศว องครักษ์ เท่านั้น'), Colors.red.shade700, Icons.warning_amber_rounded
     );
     return;
   }
@@ -242,7 +247,7 @@ void _autoDetectBuilding(LatLng point) {
   });
 
   _showSnackBar(
-    'ตรวจพบตำแหน่ง: $detectedName', Colors.green.shade600, Icons.location_city_rounded
+    tr('ตรวจพบตำแหน่ง: {0}', [tr(detectedName)]), Colors.green.shade600, Icons.location_city_rounded
   );
 }
 
@@ -251,7 +256,7 @@ void _confirmPin() {
   HapticFeedback.mediumImpact();
   _toggleMapExpand();
   _showSnackBar(
-    'ปักหมุดสำเร็จ', Colors.green.shade600, Icons.check_circle_outline
+    tr('ปักหมุดสำเร็จ'), Colors.green.shade600, Icons.check_circle_outline
   );
 }
 
@@ -353,7 +358,7 @@ void _cycleMapMode() {
       isScrollControlled: true,
       builder: (context) {
         return _buildPickerSheetShell(
-          title: 'วันที่แจ้งปัญหา ',
+          title: tr('วันที่แจ้งปัญหา '),
           child: SizedBox(
             height: 200,
             child: Stack(
@@ -401,7 +406,7 @@ void _cycleMapMode() {
                         children: thaiMonths.map((m) {
                           return Center(
                             child: Text(
-                              m,
+                              tr(m),
                               style: const TextStyle(color: Colors.black87, fontSize: 15),
                             ),
                           );
@@ -446,8 +451,8 @@ void _cycleMapMode() {
                 selectedYear: selectedYear,
               );
             },
-            child: const Text(
-              'ถัดไป',
+            child: Text(
+              tr('ถัดไป'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
             ),
           ),
@@ -475,7 +480,7 @@ void _cycleMapMode() {
       isScrollControlled: true,
       builder: (context) {
         return _buildPickerSheetShell(
-          title: 'เวลาที่แจ้งปัญหา',
+          title: tr('เวลาที่แจ้งปัญหา'),
           child: SizedBox(
             height: 200,
             child: Stack(
@@ -555,13 +560,14 @@ void _cycleMapMode() {
                 _selectedDateTime = picked;
                 final hh = selectedHour.toString().padLeft(2, '0');
                 final mm = selectedMinute.toString().padLeft(2, '0');
-                _dateTimeController.text =
+                _dateTimeText =
                     '$selectedDay ${thaiMonths[selectedMonthIndex]} $selectedYear เวลา $hh:$mm';
+                _dateTimeController.text = trDate(_dateTimeText);
               });
               Navigator.pop(context); // close step 2
             },
-            child: const Text(
-              'ยืนยัน',
+            child: Text(
+              tr('ยืนยัน'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
             ),
           ),
@@ -575,25 +581,25 @@ void _cycleMapMode() {
   Future<void> _submit() async {
     if (_dateTimeController.text.trim().isEmpty) {
       _showSnackBar(
-        'กรุณากรอกวัน-เวลาที่แจ้งปัญหา', Colors.red.shade600, Icons.error_outline
+        tr('กรุณากรอกวัน-เวลาที่แจ้งปัญหา'), Colors.red.shade600, Icons.error_outline
         );
       return;
     }
     if (_selectedBuilding == null || _floorController.text.trim().isEmpty) {
       _showSnackBar(
-        'กรุณาเลือกอาคารและชั้น', Colors.red.shade600, Icons.error_outline
+        tr('กรุณาเลือกอาคารและชั้น'), Colors.red.shade600, Icons.error_outline
         );
       return;
     }
     if (_selectedSeverity == null) {
       _showSnackBar(
-        'กรุณาเลือกระดับความรุนแรง', Colors.red.shade600, Icons.error_outline
+        tr('กรุณาเลือกระดับความรุนแรง'), Colors.red.shade600, Icons.error_outline
         );
       return;
     }
     if (_descController.text.trim().isEmpty) {
       _showSnackBar(
-        'กรุณากรอกรายละเอียดปัญหา', Colors.red.shade600, Icons.error_outline
+        tr('กรุณากรอกรายละเอียดปัญหา'), Colors.red.shade600, Icons.error_outline
         );
       return;
     }
@@ -603,7 +609,7 @@ void _cycleMapMode() {
 
     try {
       await _adminService.createReport(
-        dateTime: _dateTimeController.text.trim(),
+        dateTime: _dateTimeText,
         building: _selectedBuilding!,
         floor: _floorController.text.trim(),
         room: _roomController.text.trim(),
@@ -621,11 +627,11 @@ void _cycleMapMode() {
       /// to switch to the report list tab. [Navigator.pop(context, true)]
       Navigator.pop(context, true);
       _showSnackBar(
-        'เพิ่มรายการแจ้งปัญหาสำเร็จ', Colors.green.shade600, Icons.check_circle
+        tr('เพิ่มรายการแจ้งปัญหาสำเร็จ'), Colors.green.shade600, Icons.check_circle
         );
     } catch (e) {
       _showSnackBar(
-        'เกิดข้อผิดพลาด: $e', Colors.red.shade700, Icons.error_outline
+        tr('เกิดข้อผิดพลาด: {0}', [e]), Colors.red.shade700, Icons.error_outline
         );
     } finally {
       if (mounted) setState(() => _isSaving = false);
@@ -720,9 +726,9 @@ void _cycleMapMode() {
       padding: const EdgeInsets.fromLTRB(20, 4, 12, 10),
       child: Row(
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
-              'เพิ่มรายการแจ้งปัญหา',
+              tr('เพิ่มรายการแจ้งปัญหา'),
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
           ),
@@ -758,9 +764,9 @@ void _cycleMapMode() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CardHeader(
+          CardHeader(
             icon: Icons.location_on_rounded,
-            title: 'ตำแหน่งที่เกิดเหตุ',
+            title: tr('ตำแหน่งที่เกิดเหตุ'),
           ),
           const SizedBox(height: 12),
 
@@ -838,13 +844,13 @@ void _cycleMapMode() {
                         onTap: _confirmPin,
                         color1: Colors.green.shade500,
                         color2: Colors.green.shade700,
-                        child: const Row(
+                        child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(Icons.check_rounded, size: 18),
                             SizedBox(width: 6),
                             Text(
-                              'ยืนยันตำแหน่งนี้',
+                              tr('ยืนยันตำแหน่งนี้'),
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                           ],
@@ -873,7 +879,7 @@ void _cycleMapMode() {
                 Expanded(
                   child: OutlineButton(
                     icon: Icons.my_location_rounded,
-                    label: _pickedLocation == null ? 'เลือกตำแหน่ง' : 'เปลี่ยนตำแหน่ง',
+                    label: _pickedLocation == null ? tr('เลือกตำแหน่ง') : tr('เปลี่ยนตำแหน่ง'),
                     onTap: () => _toggleMapExpand(enterPickingMode: true),
                   ),
                 ),
@@ -894,7 +900,7 @@ void _cycleMapMode() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CardHeader(icon: Icons.camera_alt_rounded, title: 'รูปภาพ'),
+          CardHeader(icon: Icons.camera_alt_rounded, title: tr('รูปภาพ')),
           const SizedBox(height: 12),
 
           // If an image is already present → display the image with a change button
@@ -952,8 +958,8 @@ void _cycleMapMode() {
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'เพิ่มรูปภาพ',
+                Text(
+                  tr('เพิ่มรูปภาพ'),
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87),
                 ),
                 const SizedBox(height: 16),
@@ -964,7 +970,7 @@ void _cycleMapMode() {
                       Expanded(
                         child: SheetOption(
                           icon: Icons.camera_alt_rounded,
-                          label: 'ถ่ายรูป',
+                          label: tr('ถ่ายรูป'),
                           onTap: () async {
                             Navigator.pop(context);
                             await _pickImageFrom(ImageSource.camera);
@@ -975,7 +981,7 @@ void _cycleMapMode() {
                       Expanded(
                         child: SheetOption(
                           icon: Icons.photo_library_rounded,
-                          label: 'คลังภาพ',
+                          label: tr('คลังภาพ'),
                           onTap: () async {
                             Navigator.pop(context);
                             await _pickImageFrom(ImageSource.gallery);
@@ -1002,7 +1008,7 @@ void _cycleMapMode() {
         children: [
           Row(
             children: [
-              const CardHeader(icon: Icons.person_outline, title: 'ข้อมูลผู้แจ้ง'),
+              CardHeader(icon: Icons.person_outline, title: tr('ข้อมูลผู้แจ้ง')),
             ],
           ),
           const SizedBox(height: 12),
@@ -1012,7 +1018,7 @@ void _cycleMapMode() {
             controller: _dateTimeController,
             readOnly: true,
             decoration: InputDecoration(
-              labelText: 'วัน-เวลาที่แจ้งปัญหา ',
+              labelText: tr('วัน-เวลาที่แจ้งปัญหา '),
               labelStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
               prefixIcon: const Icon(Icons.calendar_today, color: emasColor),
               border: OutlineInputBorder(
@@ -1040,9 +1046,9 @@ Widget _buildLocationSection() {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const CardHeader(
+        CardHeader(
           icon: Icons.apartment_rounded,
-          title: 'สถานที่',
+          title: tr('สถานที่'),
         ),
         const SizedBox(height: 12),
 
@@ -1063,7 +1069,7 @@ Widget _buildLocationSection() {
           controller: _floorController,
           keyboardType: TextInputType.text,
           decoration: InputDecoration(
-            labelText: 'ชั้น',
+            labelText: tr('ชั้น'),
             labelStyle: TextStyle(
               color: Colors.grey.shade400,
               fontSize: 14,
@@ -1090,7 +1096,7 @@ Widget _buildLocationSection() {
         TextField(
           controller: _roomController,
           decoration: InputDecoration(
-            labelText: 'ห้องเลขที่',
+            labelText: tr('ห้องเลขที่'),
             labelStyle: TextStyle(
               color: Colors.grey.shade400,
               fontSize: 14,
@@ -1123,7 +1129,7 @@ Widget _buildBuildingField() {
     return TextField(
       controller: _buildingTextController,
       decoration: InputDecoration(
-        labelText: 'ชื่ออาคาร',
+        labelText: tr('ชื่ออาคาร'),
         labelStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
         prefixIcon: const Icon(Icons.domain_rounded, color: emasColor),
         border: OutlineInputBorder(
@@ -1141,7 +1147,7 @@ Widget _buildBuildingField() {
 
   return StyledDropdown(
     value: _selectedBuilding,
-    hint: 'เลือกอาคาร',
+    hint: tr('เลือกอาคาร'),
     icon: Icons.domain_rounded,
     items: buildingOptions,
     onChanged: (value) => setState(() => _selectedBuilding = value),
@@ -1192,13 +1198,13 @@ Widget _buildBuildingModeToggle() {
     final options = [
       (
         value: ReportStatus.pending,
-        label: 'รอดำเนินการ',
+        label: tr(ReportStatus.pending),
         icon: Icons.hourglass_empty_rounded,
         color: Colors.orange,
       ),
       (
         value: ReportStatus.inProgress,
-        label: 'กำลังดำเนินการ',
+        label: tr(ReportStatus.inProgress),
         icon: Icons.construction_rounded,
         color: Colors.blue,
       ),
@@ -1211,7 +1217,7 @@ Widget _buildBuildingModeToggle() {
           // CardHeader + Admin Badge (In the same row)
           Row(
             children: [
-              const CardHeader(icon: Icons.flag_rounded, title: 'สถานะเริ่มต้น'),
+              CardHeader(icon: Icons.flag_rounded, title: tr('สถานะเริ่มต้น')),
               const Spacer(),
               _buildAdminBadge(),
             ],
@@ -1290,9 +1296,9 @@ Widget _buildBuildingModeToggle() {
         children: [
           Row(
             children: [
-              const CardHeader(
+              CardHeader(
                 icon: Icons.priority_high_rounded,
-                title: 'ระดับความรุนแรง',
+                title: tr('ระดับความรุนแรง'),
               ),
               const Spacer(),
               _buildAdminBadge(),
@@ -1353,7 +1359,7 @@ Widget _buildBuildingModeToggle() {
                   ),
             const SizedBox(height: 6),
             Text(
-              info.label,
+              tr(info.label),
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
@@ -1372,14 +1378,14 @@ Widget _buildBuildingModeToggle() {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const CardHeader(icon: Icons.edit_note_rounded, title: 'รายละเอียดปัญหา'),
+          CardHeader(icon: Icons.edit_note_rounded, title: tr('รายละเอียดปัญหา')),
           const SizedBox(height: 12),
           TextField(
             controller: _descController,
             maxLines: 5,
             style: const TextStyle(fontSize: 14, height: 1.5),
             decoration: InputDecoration(
-              hintText: 'อธิบายปัญหาที่พบ...',
+              hintText: tr('อธิบายปัญหาที่พบ...'),
               hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 14),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -1421,13 +1427,13 @@ Widget _buildBuildingModeToggle() {
                 height: 20,
                 child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
               )
-            : const Row(
+            : Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.save_rounded, size: 18),
                   SizedBox(width: 8),
                   Text(
-                    'บันทึกรายการแจ้งปัญหา',
+                    tr('บันทึกรายการแจ้งปัญหา'),
                     style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                 ],

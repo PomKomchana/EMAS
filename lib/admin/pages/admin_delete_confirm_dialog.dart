@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/admin_service.dart';
 import '../../shared/constants/emas_colors.dart';
+import '../../shared/l10n/app_language.dart';
 
 /// Dialog for news and reports. Admin must re-enter password before the
 /// action happens. Returns true only if the password was correct.
@@ -75,7 +76,7 @@ class _DeleteConfirmDialogState extends State<_DeleteConfirmDialog> {
   Future<void> _confirm() async {
     final password = widget.passwordCtrl.text;
     if (password.isEmpty) {
-      setState(() => _errorText = 'กรุณากรอกรหัสผ่าน');
+      setState(() => _errorText = tr('กรุณากรอกรหัสผ่าน'));
       _focusNode.requestFocus();
       return;
     }
@@ -92,7 +93,7 @@ class _DeleteConfirmDialogState extends State<_DeleteConfirmDialog> {
     if (!ok) {
       setState(() {
         _isChecking = false;
-        _errorText = 'รหัสผ่านไม่ถูกต้อง';
+        _errorText = tr('รหัสผ่านไม่ถูกต้อง');
       });
       _focusNode.requestFocus();
       return;
@@ -222,7 +223,7 @@ class _DeleteConfirmDialogState extends State<_DeleteConfirmDialog> {
                       padding: const EdgeInsets.symmetric(vertical: 13),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
-                    child: const Text('ยกเลิก', style: TextStyle(fontWeight: FontWeight.w500)),
+                    child: Text(tr('ยกเลิก'), style: TextStyle(fontWeight: FontWeight.w500)),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -246,7 +247,7 @@ class _DeleteConfirmDialogState extends State<_DeleteConfirmDialog> {
                             ),
                           )
                         : Text(
-                            widget.confirmLabel,
+                            tr(widget.confirmLabel),
                             style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
                           ),
                         ),

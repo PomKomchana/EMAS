@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../shared/constants/emas_colors.dart';
 import '../shared/utils/thai_date.dart';
+import '../shared/l10n/app_language.dart';
 
 /// One news item shown in the announcements list [_NewsItem]
 class _NewsItem {
@@ -193,8 +194,8 @@ class _AnnouncementPageState extends State<AnnouncementPage>
           onPressed: widget.onMenuTap,
         ),
 
-        title: const Text(
-          'ประกาศ',
+        title: Text(
+          tr('ประกาศ'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 17,
@@ -219,7 +220,7 @@ class _AnnouncementPageState extends State<AnnouncementPage>
         stream: _newsStream(),
         builder: (context, newsSnap) {
           if (newsSnap.hasError) {
-            return Center(child: Text('เกิดข้อผิดพลาด: ${newsSnap.error}'));
+            return Center(child: Text(tr('เกิดข้อผิดพลาด: {0}', [newsSnap.error])));
           }
 
           if (newsSnap.connectionState == ConnectionState.waiting) {
@@ -339,7 +340,7 @@ class _AnnouncementPageState extends State<AnnouncementPage>
         children: [
           Icon(Icons.campaign_outlined, size: 64, color: Colors.grey.shade300),
           const SizedBox(height: 12),
-          Text('ยังไม่มีประกาศ',
+          Text(tr('ยังไม่มีประกาศ'),
               style: TextStyle(color: Colors.grey.shade500, fontSize: 16, fontWeight: FontWeight.w500)),
         ],
       ),
@@ -599,7 +600,7 @@ class _AnnouncementPageState extends State<AnnouncementPage>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(color: emasColor, borderRadius: BorderRadius.circular(20)),
-      child: const Text('ใหม่', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+      child: Text(tr('ใหม่'), style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
     );
   }
 }
@@ -652,8 +653,8 @@ class _NewsDetailPage extends StatelessWidget {
               icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            title: const Text(
-              'รายละเอียดประกาศ',
+            title: Text(
+              tr('รายละเอียดประกาศ'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
             ),
           ),
@@ -770,7 +771,7 @@ class _NewsDetailPage extends StatelessWidget {
                                     Icon(Icons.notes_rounded, size: 16, color: emasColor),
                                     const SizedBox(width: 6),
                                     Text(
-                                      'รายละเอียดประกาศ',
+                                      tr('รายละเอียดประกาศ'),
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.w700,
@@ -785,7 +786,7 @@ class _NewsDetailPage extends StatelessWidget {
                                 Text(
                                   item.content.isNotEmpty
                                       ? item.content
-                                      : 'ไม่มีรายละเอียดเพิ่มเติม',
+                                      : tr('ไม่มีรายละเอียดเพิ่มเติม'),
                                   style: TextStyle(
                                     fontSize: 14.5,
                                     height: 1.7,
@@ -802,7 +803,7 @@ class _NewsDetailPage extends StatelessWidget {
                                           size: 14, color: Colors.grey.shade700),
                                       const SizedBox(width: 6),
                                       Text(
-                                        'ลิงก์แนบ',
+                                        tr('ลิงก์แนบ'),
                                         style: TextStyle(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,

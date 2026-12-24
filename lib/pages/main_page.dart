@@ -17,6 +17,8 @@ import '../report/pages/report_form.dart';
 
 import '../shared/constants/emas_colors.dart';
 import '../shared/constants/map_constants.dart';
+import '../shared/l10n/app_language.dart';
+import '../shared/widgets/motion.dart';
 
 /// App shell: bottom nav (Home/Reports/News/Profile) + drawer (Admin/Emergency)
 /// No AppBar here — each tab that needs one (ReportListPage/AnnouncementPage) owns its own [MainPage]
@@ -42,11 +44,11 @@ class _MainPageState extends State<MainPage> {
 
   /// ============================== [Data] ==============================
   /// Bottom nav icons, order: Home / Reports / News / Profile [_navItems]
-  static const _navItems = [
-    BottomNavigationBarItem(icon: Icon(Icons.home), label: 'หน้าหลัก'),
-    BottomNavigationBarItem(icon: Icon(Icons.list_alt), label: 'รายการแจ้งปัญหา'),
-    BottomNavigationBarItem(icon: Icon(Icons.notifications_none), label: 'ประกาศ'),
-    BottomNavigationBarItem(icon: Icon(Icons.person), label: 'โปรไฟล์'),
+  static List<BottomNavigationBarItem> get _navItems => [
+    BottomNavigationBarItem(icon: Icon(Icons.home), label: tr('หน้าหลัก')),
+    BottomNavigationBarItem(icon: Icon(Icons.list_alt), label: tr('รายการแจ้งปัญหา')),
+    BottomNavigationBarItem(icon: Icon(Icons.notifications_none), label: tr('ประกาศ')),
+    BottomNavigationBarItem(icon: Icon(Icons.person), label: tr('โปรไฟล์')),
   ];
 
   /// ============================== [Life Cycle] ==============================
@@ -124,7 +126,7 @@ class _MainPageState extends State<MainPage> {
         },
       ),
 
-      body: IndexedStack(
+      body: FadeOnChange(trigger: _selectedIndex, child: IndexedStack(
         index: _selectedIndex,
         children: [
           _HomePage(isAdmin: _isAdmin),
@@ -135,7 +137,7 @@ class _MainPageState extends State<MainPage> {
             isAdmin: _isAdmin,
           ),
         ],
-      ),
+      )),
 
       // Bottom Bar
       bottomNavigationBar: BottomNavigationBar(
@@ -201,7 +203,7 @@ class _AppDrawer extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              userName ?? 'กำลังโหลด...',
+                              tr(userName ?? 'กำลังโหลด...'),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -213,7 +215,7 @@ class _AppDrawer extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              'ดูโปรไฟล์',
+                              tr('ดูโปรไฟล์'),
                               style: TextStyle(
                                 fontSize: 13,
                                 color: Colors.grey.shade500,
@@ -230,7 +232,7 @@ class _AppDrawer extends StatelessWidget {
             ),
 
             if (isAdmin) ...[
-              _SectionLabel('จัดการระบบ'),
+              _SectionLabel(tr('จัดการระบบ')),
               _DrawerItem(
                 icon: Icons.space_dashboard_rounded,
                 label: 'Admin Dashboard',
@@ -241,18 +243,18 @@ class _AppDrawer extends StatelessWidget {
               const _DrawerDivider(),
             ],
 
-            _SectionLabel('เมนูหลัก'),
-            _DrawerItem(icon: Icons.home_rounded, label: 'หน้าหลัก', onTap: () => onTap(0)),
-            _DrawerItem(icon: Icons.list_alt_rounded, label: 'รายการแจ้งปัญหา', onTap: () => onTap(1)),
-            _DrawerItem(icon: Icons.notifications_none_rounded, label: 'ข่าวสาร', onTap: () => onTap(2)),
-            _DrawerItem(icon: Icons.person_rounded, label: 'โปรไฟล์', onTap: () => onTap(3)),
+            _SectionLabel(tr('เมนูหลัก')),
+            _DrawerItem(icon: Icons.home_rounded, label: tr('หน้าหลัก'), onTap: () => onTap(0)),
+            _DrawerItem(icon: Icons.list_alt_rounded, label: tr('รายการแจ้งปัญหา'), onTap: () => onTap(1)),
+            _DrawerItem(icon: Icons.notifications_none_rounded, label: tr('ข่าวสาร'), onTap: () => onTap(2)),
+            _DrawerItem(icon: Icons.person_rounded, label: tr('โปรไฟล์'), onTap: () => onTap(3)),
 
             const SizedBox(height: 8),
             const _DrawerDivider(),
 
             _DrawerItem(
               icon: Icons.phone_in_talk_rounded,
-              label: 'เบอร์โทรฉุกเฉิน',
+              label: tr('เบอร์โทรฉุกเฉิน'),
               onTap: onEmergency,
               iconColor: Colors.red.shade400,
               labelColor: Colors.red.shade400,
@@ -538,7 +540,7 @@ class _HomePageState extends State<_HomePage> {
                   borderRadius: BorderRadius.circular(18)),
             ),
             icon: const Icon(Icons.add),
-            label: const Text('แจ้งปัญหาใหม่'),
+            label: Text(tr('แจ้งปัญหาใหม่')),
             onPressed: () => _onNewReportTap(context),
           ),
         ),

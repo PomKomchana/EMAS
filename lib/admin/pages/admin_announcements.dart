@@ -9,6 +9,8 @@ import '../services/admin_service.dart';
 import '../../shared/constants/emas_colors.dart';
 import '../../shared/utils/thai_date.dart';
 import 'admin_delete_confirm_dialog.dart';
+import '../../shared/l10n/app_language.dart';
+import '../../shared/widgets/motion.dart';
 
 // Opens the news composer (create or edit). Returns true if saved. Public
 // so other pages (e.g. AdminMainPage's FAB) can open it too. [showNewsForm]
@@ -44,8 +46,8 @@ class AdminAnnouncementsPage extends StatelessWidget {
         elevation: 3,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         icon: const Icon(Icons.add_rounded),
-        label: const Text(
-          'เพิ่มประกาศ',
+        label: Text(
+          tr('เพิ่มประกาศ'),
           style: TextStyle(fontWeight: FontWeight.w600),
         ),
         onPressed: () => _openNewsForm(context),
@@ -56,7 +58,7 @@ class AdminAnnouncementsPage extends StatelessWidget {
           if (snapshot.hasError) {
             return Center(
               child: Text(
-                'เกิดข้อผิดพลาดในการโหลดข้อมูล',
+                tr('เกิดข้อผิดพลาดในการโหลดข้อมูล'),
                 style: TextStyle(color: Colors.red.shade400),
               ),
             );
@@ -90,7 +92,7 @@ class AdminAnnouncementsPage extends StatelessWidget {
           return ListView.builder(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 90),
             itemCount: items.length,
-            itemBuilder: (_, i) => _buildNewsCard(context, items[i]),
+            itemBuilder: (_, i) => FadeSlideIn(index: i, child: _buildNewsCard(context, items[i])),
           );
         },
       ),
@@ -179,7 +181,7 @@ class AdminAnnouncementsPage extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'ยังไม่มีประกาศ',
+            tr('ยังไม่มีประกาศ'),
             style: TextStyle(
               color: Colors.grey.shade500,
               fontWeight: FontWeight.w500,
@@ -385,8 +387,8 @@ class AdminAnnouncementsPage extends StatelessWidget {
   Future<void> _deleteNews(BuildContext context, String docId) async {
   final confirmed = await showDeleteConfirmDialog(
     context,
-    title: 'ยืนยันการลบ',
-    message: 'คุณต้องการลบประกาศนี้ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้',
+    title: tr('ยืนยันการลบ'),
+    message: tr('คุณต้องการลบประกาศนี้ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้'),
   );
 
   if (!confirmed) return;
@@ -397,7 +399,7 @@ class AdminAnnouncementsPage extends StatelessWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
+      ).showSnackBar(SnackBar(content: Text(tr('เกิดข้อผิดพลาด: {0}', [e]))));
     }
   }
  }
@@ -527,7 +529,7 @@ class _NewsFormPageState extends State<_NewsFormPage> {
                 Icons.photo_library_outlined,
                 color: emasColor,
               ),
-              title: const Text('เลือกจากคลังภาพ'),
+              title: Text(tr('เลือกจากคลังภาพ')),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.gallery);
@@ -535,7 +537,7 @@ class _NewsFormPageState extends State<_NewsFormPage> {
             ),
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined, color: emasColor),
-              title: const Text('ถ่ายรูป'),
+              title: Text(tr('ถ่ายรูป')),
               onTap: () {
                 Navigator.pop(ctx);
                 _pickImage(ImageSource.camera);
@@ -598,25 +600,16 @@ class _NewsFormPageState extends State<_NewsFormPage> {
 
   /// ============================== [Save] ==============================
   Future<void> _save() async {
-    if (_isEdit && _hasChanges()) {
-      final confirmed = await showDeleteConfirmDialog(
-        context,
-        title: 'ยืนยันการแก้ไข',
-        message: 'กรุณากรอกรหัสผ่านเพื่อยืนยันการบันทึกการเปลี่ยนแปลงนี้',
-        confirmLabel: 'ยืนยันการแก้ไข',
-        icon: Icons.construction_rounded,
-        isDanger: false,
-      );
-      if (!confirmed) return;
-    }
-
     // When editing an existing announcement, require a password whenever
     // there's an actual change to save (new announcements don't need this).
     if (_isEdit && _hasChanges()) {
       final confirmed = await showDeleteConfirmDialog(
         context,
-        title: 'ยืนยันการบันทึกการเปลี่ยนแปลง',
-        message: 'กรุณากรอกรหัสผ่านเพื่อยืนยันการบันทึกการเปลี่ยนแปลงนี้',
+        title: tr('ยืนยันการแก้ไข'),
+        message: tr('กรุณากรอกรหัสผ่านเพื่อยืนยันการบันทึกการเปลี่ยนแปลงนี้'),
+        confirmLabel: tr('ยืนยันการแก้ไข'),
+        icon: Icons.construction_rounded,
+        isDanger: false,
       );
       if (!confirmed) return;
     }
@@ -649,7 +642,7 @@ class _NewsFormPageState extends State<_NewsFormPage> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('เกิดข้อผิดพลาด: $e')));
+        ).showSnackBar(SnackBar(content: Text(tr('เกิดข้อผิดพลาด: {0}', [e]))));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -670,7 +663,7 @@ class _NewsFormPageState extends State<_NewsFormPage> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          _isEdit ? 'แก้ไขประกาศ' : 'เพิ่มประกาศ',
+          _isEdit ? tr('แก้ไขประกาศ') : tr('เพิ่มประกาศ'),
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         centerTitle: false,
@@ -690,22 +683,22 @@ class _NewsFormPageState extends State<_NewsFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSectionLabel('รูปภาพประกอบ'),
+              _buildSectionLabel(tr('รูปภาพประกอบ')),
               const SizedBox(height: 10),
               _buildImagePicker(),
               const SizedBox(height: 22),
-              _buildSectionLabel('หัวข้อ'),
+              _buildSectionLabel(tr('หัวข้อ')),
               const SizedBox(height: 10),
               _buildTextField(
                 controller: _titleCtrl,
-                hint: 'ระบุหัวข้อข่าวสาร',
+                hint: tr('ระบุหัวข้อข่าวสาร'),
               ),
               const SizedBox(height: 22),
-              _buildSectionLabel('เนื้อหา'),
+              _buildSectionLabel(tr('เนื้อหา')),
               const SizedBox(height: 10),
               _buildTextField(
                 controller: _contentCtrl,
-                hint: 'รายละเอียดของข่าวสาร',
+                hint: tr('รายละเอียดของข่าวสาร'),
                 maxLines: 10,
                 minLines: 6,
               ),
@@ -741,7 +734,7 @@ class _NewsFormPageState extends State<_NewsFormPage> {
                           ),
                         )
                       : Text(
-                          _isEdit ? 'บันทึกการแก้ไข' : 'เพิ่มประกาศ',
+                          _isEdit ? tr('บันทึกการแก้ไข') : tr('เพิ่มประกาศ'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -850,7 +843,7 @@ class _NewsFormPageState extends State<_NewsFormPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'เพิ่มรูปภาพ',
+                tr('เพิ่มรูปภาพ'),
                 style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
               ),
             ],

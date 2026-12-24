@@ -5,7 +5,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../shared/constants/emas_colors.dart';
 import '../../shared/constants/report_constants.dart';
+import '../../shared/utils/report_contact.dart';
 import '../../shared/utils/thai_date.dart';
+import '../../shared/l10n/app_language.dart';
 
 /// Detail view for a single report, opened from ReportListPage
 class ReportDetailPage extends StatefulWidget {
@@ -29,6 +31,10 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
   /// users/{uid}. Admins can see everything regardless of ownership [_isViewerAdmin]
   bool _isViewerAdmin = false;
   bool _isCheckingRole = true;
+
+  /// Reporter name/phone, loaded only when the viewer may see them [_username, _phone]
+  String _username = '-';
+  String _phone = '-';
 
   /// ============================== [Life Cycle] ==============================
   @override
@@ -62,6 +68,26 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
     } catch (_) {
       if (mounted) setState(() => _isCheckingRole = false);
     }
+
+    await _loadContact(uid);
+  }
+
+  /// Loads the reporter's name and phone for the owner or an admin viewer [_loadContact]
+  Future<void> _loadContact(String uid) async {
+    final createdBy = widget.data['createdBy'];
+    if (createdBy == 'admin') return;
+    if (createdBy != uid && !_isViewerAdmin) return;
+
+    try {
+      final contact = await loadReportContact(widget.id, widget.data);
+      if (!mounted) return;
+      setState(() {
+        _username = contact.username;
+        _phone = contact.phone;
+      });
+    } catch (e) {
+      debugPrint('Failed to load reporter contact: $e');
+    }
   }
 
   /// ============================== [Build] ==============================
@@ -77,8 +103,6 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
     final desc = data['description'] ?? '-';
     final status = data['status'] ?? ReportStatus.pending;
     final dateTime = data['dateTime'] ?? '-';
-    final username = data['username'] ?? '-';
-    final phone = data['phone'] ?? '-';
     final imageUrl = data['imageUrl'] as String?;
     final severityKey = data['severity'] as String?;
     final severity = getSeverityInfo(severityKey);
@@ -138,8 +162,8 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
               child: _buildReporterSection(
                 canReveal: canReveal,
                 isAdmin: isAdmin,
-                username: username,
-                phone: phone,
+                username: _username,
+                phone: _phone,
               ),
             ),
             const SizedBox(height: 24),
@@ -161,8 +185,8 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
         icon: const Icon(Icons.arrow_back_ios_new, size: 20),
         onPressed: () => Navigator.pop(context),
       ),
-      title: const Text(
-        'รายละเอียด',
+      title: Text(
+        tr('รายละเอียด'),
         style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
       ),
       flexibleSpace: Container(
@@ -257,7 +281,7 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
         children: [
           Icon(Icons.image_outlined, size: 48, color: Colors.grey.shade400),
           const SizedBox(height: 8),
-          Text('ไม่มีรูปภาพ', style: TextStyle(color: Colors.grey.shade500)),
+          Text(tr('ไม่มีรูปภาพ'), style: TextStyle(color: Colors.grey.shade500)),
         ],
       ),
     );
@@ -281,7 +305,7 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
           children: [
             Expanded(
               child: Text(
-                '$building $floor ห้อง $room',
+                tr('{0} {1} ห้อง {2}', [tr(building), floor, room]),
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -306,7 +330,7 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
           children: [
             _buildInfoChip(
               _statusIcon(status),
-              status,
+              tr(status),
               getStatusTextColor(status),
             ),
             const SizedBox(width: 8),
@@ -384,7 +408,7 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
                 ),
           const SizedBox(width: 5),
           Text(
-            severity.label,
+            tr(severity.label),
             style: TextStyle(
               color: severity.color,
               fontSize: 12,
@@ -406,11 +430,11 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader(Icons.description_rounded, 'ข้อมูลปัญหา'),
+        _buildSectionHeader(Icons.description_rounded, tr('ข้อมูลปัญหา')),
         const SizedBox(height: 12),
-        _buildDetailRow(Icons.apartment_rounded, 'อาคาร', building),
-        _buildDetailRow(Icons.layers_rounded, 'ชั้น', floor),
-        _buildDetailRow(Icons.edit_note_rounded, 'รายละเอียดปัญหา', desc, valueColor: emasColorDarker),
+        _buildDetailRow(Icons.apartment_rounded, tr('อาคาร'), tr(building)),
+        _buildDetailRow(Icons.layers_rounded, tr('ชั้น'), floor),
+        _buildDetailRow(Icons.edit_note_rounded, tr('รายละเอียดปัญหา'), desc, valueColor: emasColorDarker),
       ],
     );
   }
@@ -426,18 +450,18 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _buildSectionHeader(Icons.person_outline_rounded, 'ข้อมูลผู้แจ้ง'),
+        _buildSectionHeader(Icons.person_outline_rounded, tr('ข้อมูลผู้แจ้ง')),
         const SizedBox(height: 10),
         if (isAdmin)
           _buildCombinedAdminBadge()
         else if (canReveal) ...[
-          _buildInfoRow(Icons.person, 'ชื่อ', username),
+          _buildInfoRow(Icons.person, tr('ชื่อ'), username),
           const SizedBox(height: 6),
-          _buildInfoRow(Icons.phone, 'เบอร์', phone),
+          _buildInfoRow(Icons.phone, tr('เบอร์'), phone),
         ] else ...[
-          _buildLockedInfoRow(Icons.person, 'ชื่อ'),
+          _buildLockedInfoRow(Icons.person, tr('ชื่อ')),
           const SizedBox(height: 6),
-          _buildLockedInfoRow(Icons.phone, 'เบอร์'),
+          _buildLockedInfoRow(Icons.phone, tr('เบอร์')),
         ],
       ],
     );
@@ -457,7 +481,7 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
           Icon(Icons.verified_user_rounded, size: 14, color: emasColorDarker),
           const SizedBox(width: 6),
           Text(
-            'แจ้งโดย Admin',
+            tr('แจ้งโดย Admin'),
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,

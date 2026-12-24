@@ -4,7 +4,7 @@ import 'firebase_options.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'pages/main_page.dart';
 import 'auth/login.dart';
-import 'pages/loading_page.dart';
+import 'shared/l10n/app_language.dart';
 import 'shared/services/navigation_service.dart';
 
 void main() async {
@@ -13,6 +13,9 @@ void main() async {
 
   // Start Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Use the language chosen last time (English by default)
+  await loadAppLanguage();
 
   // Run the app
   runApp(const MyApp());
@@ -26,6 +29,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'EMAS',
+      debugShowCheckedModeBanner: false,
       // Root navigator key — ให้ service ที่ไม่มี BuildContext (เช่น push notification)
       // เรียก Navigator.push ได้จากนอก widget tree [navigatorKey]
       navigatorKey: navigatorKey,

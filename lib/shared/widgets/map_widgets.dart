@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../constants/emas_colors.dart';
+import '../l10n/app_language.dart';
 
 /// WIDGETS: PinBadge
 /// Green "ปักหมุดแล้ว" badge shown once a pin is placed
@@ -26,7 +27,7 @@ class PinBadge extends StatelessWidget {
           ),
           const SizedBox(width: 4),
           Text(
-            'ปักหมุดแล้ว',
+            tr('ปักหมุดแล้ว'),
             style: TextStyle(
               color: Colors.green.shade700,
               fontSize: 12,
@@ -110,8 +111,8 @@ class PickingBanner extends StatelessWidget {
             color: emasColor.withOpacity(0.75),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: const Text(
-            '📍  แตะเพื่อปักหมุดจุดเกิดเหตุ',
+          child: Text(
+            tr('📍  แตะเพื่อปักหมุดจุดเกิดเหตุ'),
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,

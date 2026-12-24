@@ -8,6 +8,8 @@ import '../services/admin_service.dart';
 import '../../shared/constants/emas_colors.dart';
 import '../../shared/constants/report_constants.dart';
 import '../../shared/utils/thai_date.dart';
+import '../../shared/l10n/app_language.dart';
+import '../../shared/widgets/motion.dart';
 
 /// Which reports to show — drives the ทั้งหมด/ผู้ใช้/แอดมิน sub-tabs. [ReportScopeFilter]
 enum ReportScopeFilter { all, user, admin }
@@ -16,11 +18,11 @@ extension ReportScopeFilterLabel on ReportScopeFilter {
   String get label {
     switch (this) {
       case ReportScopeFilter.all:
-        return 'ทั้งหมด';
+        return tr('ทั้งหมด');
       case ReportScopeFilter.user:
-        return 'ผู้ใช้';
+        return tr('ผู้ใช้');
       case ReportScopeFilter.admin:
-        return 'แอดมิน';
+        return tr('แอดมิน');
     }
   }
 }
@@ -117,10 +119,10 @@ class _AdminReportListPageState extends State<AdminReportListPage>
                 borderRadius: BorderRadius.circular(10),
               ),
               dividerColor: Colors.transparent,
-              tabs: const [
-                Tab(text: 'รอดำเนินการ'),
-                Tab(text: 'กำลังดำเนินการ'),
-                Tab(text: 'เสร็จสิ้น'),
+              tabs: [
+                Tab(text: tr(ReportStatus.pending)),
+                Tab(text: tr(ReportStatus.inProgress)),
+                Tab(text: tr(ReportStatus.done)),
               ],
             ),
           ),
@@ -161,8 +163,8 @@ class _AdminReportListPageState extends State<AdminReportListPage>
         icon: const Icon(Icons.arrow_back_ios_new_rounded),
         onPressed: () => Navigator.pop(context),
       ),
-      title: const Text(
-        'รายการแจ้งปัญหา',
+      title: Text(
+        tr('รายการแจ้งปัญหา'),
         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
       ),
       centerTitle: false,
@@ -339,8 +341,8 @@ class _FilteredList extends StatelessWidget {
   Future<void> _deleteReport(BuildContext context, String docId) async {
     final confirmed = await showDeleteConfirmDialog(
       context,
-      title: 'ยืนยันการลบ',
-      message: 'กรุณากรอกรหัสผ่านเพื่อยืนยันการลบรายการนี้ การกระทำนี้ไม่สามารถย้อนกลับได้',
+      title: tr('ยืนยันการลบ'),
+      message: tr('กรุณากรอกรหัสผ่านเพื่อยืนยันการลบรายการนี้ การกระทำนี้ไม่สามารถย้อนกลับได้'),
     );
 
     if (!confirmed) return;
@@ -362,7 +364,7 @@ class _FilteredList extends StatelessWidget {
         if (snapshot.hasError) {
           return Center(
             child: Text(
-              'เกิดข้อผิดพลาดในการโหลดข้อมูล',
+              tr('เกิดข้อผิดพลาดในการโหลดข้อมูล'),
               style: TextStyle(color: Colors.red.shade400),
             ),
           );
@@ -389,7 +391,7 @@ class _FilteredList extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  'ไม่มีรายการ "$status"',
+                  tr('ไม่มีรายการ "{0}"', [tr(status)]),
                   style: TextStyle(
                     color: Colors.grey.shade500,
                     fontWeight: FontWeight.w500,
@@ -406,7 +408,7 @@ class _FilteredList extends StatelessWidget {
           itemBuilder: (context, index) {
             final doc = docs[index];
             final data = doc.data() as Map<String, dynamic>;
-            return _buildReportCard(context, doc.id, data, color);
+            return FadeSlideIn(index: index, child: _buildReportCard(context, doc.id, data, color));
           },
         );
       },
@@ -463,7 +465,7 @@ class _FilteredList extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          '$building $floor ห้อง $room',
+                          tr('{0} {1} ห้อง {2}', [tr(building), floor, room]),
                           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
@@ -614,7 +616,7 @@ class _FilteredList extends StatelessWidget {
                 ),
           const SizedBox(width: 4),
           Text(
-            severity.label,
+            tr(severity.label),
             style: TextStyle(
               color: severity.color,
               fontSize: 10.5,
@@ -634,8 +636,8 @@ class _FilteredList extends StatelessWidget {
         color: emasColor,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Text(
-        'ใหม่',
+      child: Text(
+        tr('ใหม่'),
         style: TextStyle(
           color: Colors.white,
           fontSize: 10,
@@ -673,7 +675,7 @@ class _FilteredList extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status,
+        tr(status),
         style: TextStyle(
           color: colors.fg,
           fontSize: 10.5,

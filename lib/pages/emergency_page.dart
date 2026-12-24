@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../shared/constants/emas_colors.dart';
+import '../shared/l10n/app_language.dart';
+import '../shared/widgets/motion.dart';
 
 /// Emergency contact model [_Contact]
 class _Contact {
@@ -79,8 +81,8 @@ class EmergencyPage extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_ios_new),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'เบอร์โทรฉุกเฉิน',
+        title: Text(
+          tr('เบอร์โทรฉุกเฉิน'),
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
@@ -115,11 +117,11 @@ class EmergencyPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 14),
-                const Column(
+                Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'กดที่การ์ดเพื่อโทรออกทันที',
+                      tr('กดที่การ์ดเพื่อโทรออกทันที'),
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 14,
@@ -128,7 +130,7 @@ class EmergencyPage extends StatelessWidget {
                     ),
                     SizedBox(height: 2),
                     Text(
-                      'สายด่วนฉุกเฉินในพื้นที่',
+                      tr('สายด่วนฉุกเฉินในพื้นที่'),
                       style: TextStyle(color: Colors.white70, fontSize: 12),
                     ),
                   ],
@@ -142,7 +144,7 @@ class EmergencyPage extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               itemCount: _contacts.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
-              itemBuilder: (_, i) => _ContactCard(contact: _contacts[i]),
+              itemBuilder: (_, i) => FadeSlideIn(index: i, child: _ContactCard(contact: _contacts[i])),
             ),
           ),
         ],
@@ -195,7 +197,7 @@ class _ContactCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      contact.label,
+                      tr(contact.label),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -203,7 +205,7 @@ class _ContactCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      contact.subtitle,
+                      tr(contact.subtitle),
                       style: const TextStyle(fontSize: 12, color: Colors.grey),
                     ),
                   ],

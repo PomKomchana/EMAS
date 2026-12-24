@@ -5,6 +5,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../shared/constants/report_constants.dart';
+import '../../shared/utils/report_contact.dart';
 
 /// Service for managing the Firestore collection "reports" [ReportService]
 class ReportService {
@@ -46,10 +47,13 @@ class ReportService {
   }) async {
     final imageUrl = image != null ? await _uploadImage(image) : null;
 
-    await _reportsRef.add({
+    // Name and phone go in a private doc, because every logged-in user can read
+    // the report itself. The batch saves both docs, or neither.
+    final reportRef = _reportsRef.doc();
+    final batch = FirebaseFirestore.instance.batch();
+
+    batch.set(reportRef, {
       'dateTime': dateTime,
-      'username': username,
-      'phone': phone,
       'building': building,
       'floor': floor,
       'room': room,
@@ -61,5 +65,12 @@ class ReportService {
       'createdBy': FirebaseAuth.instance.currentUser!.uid,
       'createdAt': FieldValue.serverTimestamp(),
     });
+
+    batch.set(reportContactRef(reportRef.id), {
+      'username': username.trim(),
+      'phone': phone.trim(),
+    });
+
+    await batch.commit();
   }
 }

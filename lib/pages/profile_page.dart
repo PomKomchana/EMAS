@@ -1,13 +1,16 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../auth/login.dart';
+import 'credits_page.dart';
 import 'profile_detail_page.dart';
 
 import '../shared/constants/emas_colors.dart';
+import '../shared/l10n/app_language.dart';
 
 /// User profile: avatar picker (local only, not yet persisted), account info, logout [ProfilePage]
 class ProfilePage extends StatefulWidget {
@@ -35,7 +38,7 @@ class _ProfilePageState extends State<ProfilePage> {
   /// if the user hasn't filled in their profile yet. [_displayName]
   String get _displayName {
     final full = '${_firstName ?? ''} ${_lastName ?? ''}'.trim();
-    return full.isNotEmpty ? full : 'ผู้ใช้งาน';
+    return full.isNotEmpty ? full : tr('ผู้ใช้งาน');
   }
 
   String get _email => _user?.email ?? '-';
@@ -210,7 +213,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 children: [
                   _InfoTile(
                     icon: Icons.person_outline_rounded,
-                    label: 'โปรไฟล์',
+                    label: tr('โปรไฟล์'),
                     trailing: const Icon(
                       Icons.chevron_right_rounded,
                       color: Color(0xFFBBBBBB),
@@ -226,6 +229,33 @@ class _ProfilePageState extends State<ProfilePage> {
                       // Refresh name in case it was edited on ProfileDetailPage
                       _loadUserName();
                     },
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 16),
+
+              // ---------- Language + credits ----------
+              _CardGroup(
+                children: [
+                  _InfoTile(
+                    icon: Icons.language_rounded,
+                    label: tr('ภาษา'),
+                    trailing: const _LanguageSwitch(),
+                    isLast: false,
+                  ),
+                  _InfoTile(
+                    icon: Icons.groups_outlined,
+                    label: tr('ผู้จัดทำแอป'),
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: Color(0xFFBBBBBB),
+                    ),
+                    isLast: true,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CreditsPage()),
+                    ),
                   ),
                 ],
               ),
@@ -250,6 +280,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 ],
               ),
 
+              const SizedBox(height: 24),
+              const Center(child: AppVersionText()),
               const SizedBox(height: 24),
             ],
           ),
@@ -281,6 +313,87 @@ class _CardGroup extends StatelessWidget {
           ],
         ),
         child: Column(children: children),
+      ),
+    );
+  }
+}
+
+/// EN / TH switch. The whole app changes at once. [_LanguageSwitch]
+class _LanguageSwitch extends StatelessWidget {
+  const _LanguageSwitch();
+
+  static const double _optionWidth = 46;
+  static const double _height = 32;
+
+  /// ============================== [Build] ==============================
+  @override
+  Widget build(BuildContext context) {
+    final duration = MediaQuery.of(context).disableAnimations
+        ? Duration.zero
+        : const Duration(milliseconds: 260);
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F0F2),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: SizedBox(
+        width: _optionWidth * 2,
+        height: _height,
+        child: Stack(
+          children: [
+            // Pink pill that slides to the chosen language
+            AnimatedAlign(
+              duration: duration,
+              curve: Curves.easeOutCubic,
+              alignment: appLanguage == AppLanguage.en
+                  ? Alignment.centerLeft
+                  : Alignment.centerRight,
+              child: Container(
+                width: _optionWidth,
+                height: _height,
+                decoration: BoxDecoration(
+                  color: emasColor,
+                  borderRadius: BorderRadius.circular(17),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                _option(AppLanguage.en, 'EN', duration),
+                _option(AppLanguage.th, 'TH', duration),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _option(AppLanguage language, String label, Duration duration) {
+    final isSelected = appLanguage == language;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        if (isSelected) return;
+        HapticFeedback.selectionClick();
+        setAppLanguage(language);
+      },
+      child: SizedBox(
+        width: _optionWidth,
+        height: _height,
+        child: Center(
+          child: AnimatedDefaultTextStyle(
+            duration: duration,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: isSelected ? Colors.white : const Color(0xFF777777),
+            ),
+            child: Text(label),
+          ),
+        ),
       ),
     );
   }
@@ -383,25 +496,25 @@ class _ImageSourceSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const Text(
-              'เปลี่ยนรูปโปรไฟล์',
+            Text(
+              tr('เปลี่ยนรูปโปรไฟล์'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             _SheetTile(
               icon: Icons.camera_alt_rounded,
-              label: 'ถ่ายรูป',
+              label: tr('ถ่ายรูป'),
               onTap: () => Navigator.pop(context, ImageSource.camera),
             ),
             _SheetTile(
               icon: Icons.photo_library_rounded,
-              label: 'เลือกจากคลังภาพ',
+              label: tr('เลือกจากคลังภาพ'),
               onTap: () => Navigator.pop(context, ImageSource.gallery),
             ),
             const Divider(height: 1, color: Color(0xFFF0F0F0)),
             _SheetTile(
               icon: Icons.close_rounded,
-              label: 'ยกเลิก',
+              label: tr('ยกเลิก'),
               color: Colors.redAccent,
               onTap: () => Navigator.pop(context),
             ),
