@@ -1,6 +1,6 @@
 <p align="right"><b>English</b> | <a href="README.th.md">ไทย</a></p>
 
-<img src="docs/images/banner-en.png" alt="EMAS, a campus maintenance reporting app" width="100%">
+<img src="docs/images/banner-en.png" alt="EMAS, a university campus maintenance reporting app" width="100%">
 
 # EMAS: Engineering Maintenance Alert System
 
@@ -16,7 +16,7 @@ A mobile app for reporting and tracking facility problems on a university campus
 2. Open the downloaded file and allow installs from this source if asked.
 3. Sign up in the app to get started.
 
-The app interface is in Thai.
+The app opens in English. Switch to Thai on the Profile page.
 
 ## About
 
@@ -110,10 +110,10 @@ The screens show test data, and photos of people are blurred.
 
 | Member | Responsibilities |
 | --- | --- |
-| [@PomKomchana](https://github.com/PomKomchana) | **Lead Developer**, overseeing all development, admin dashboard and report management, report form with location pinning, report list and detail pages, map modes, home page map (with @yuy02), building detection and boundary data, sign-up, announcements (with @yuy02), Flutter and Firebase setup, UI/UX |
-| [@yuy02](https://github.com/yuy02) | **Developer**, user-side home page and menu, home page map with report pins and pop-up details (with @PomKomchana), login, announcements (with @PomKomchana), push notifications, image zoom, emergency contacts, profile editing, loading screen, UI/UX |
+| [@PomKomchana](https://github.com/PomKomchana) | **Lead Developer**, leading the app's development direction, Firebase backend setup and database, admin dashboard and report management, report form with location pinning, report list and detail pages, map modes, home page map (with @yuy02), building detection and boundary data, sign-up, announcements (with @yuy02), Flutter setup, UI/UX |
+| [@yuy02](https://github.com/yuy02) | **Developer**, user-side home page and menu, home page map with report pins and pop-up details (with @PomKomchana), login, announcements (with @PomKomchana), push notification system (Cloud Functions), image zoom, emergency contacts, profile editing, loading screen, UI/UX |
 | [@kearttisak54-cpu](https://github.com/kearttisak54-cpu) | **Project Manager**, came up with the original idea, first version of the admin side (login, dashboard, report list and details, news management), UI/UX, documentation, presentation slides |
-| [@praewatankun9012-bit](https://github.com/praewatankun9012-bit) | **UI/UX Designer & Documentation**, main author of the research report, first version of the profile page, presentation slides |
+| [@praewatankun9012-bit](https://github.com/praewatankun9012-bit) | **UI/UX Designer & Documentation**, EMAS logo design, main author of the research report, UI/UX, documentation, first version of the profile page, presentation slides |
 
 ## Run it locally
 
