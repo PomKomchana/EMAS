@@ -275,7 +275,11 @@ void _cycleMapMode() {
 
   /// Pick image from selected source [_pickImageFrom]
   Future<void> _pickImageFrom(ImageSource source) async {
-    final picked = await _imagePicker.pickImage(source: source);
+    final picked = await _imagePicker.pickImage(
+      source: source,
+      imageQuality: 80,
+      maxWidth: 1600,
+    );
     if (picked != null) {
       setState(() => _selectedImage = File(picked.path));
     }
