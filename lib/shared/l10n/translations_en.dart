@@ -30,7 +30,7 @@ const Map<String, String> translationsEn = {
   'การเชื่อมต่อเครือข่ายมีปัญหา กรุณาลองใหม่': 'Network problem. Please try again.',
   'กำลังโหลด...': 'Loading...',
   'กิจกรรมล่าสุด': 'Recent activity',
-  'ของฉัน': 'Mine',
+  'ของฉัน': 'Me',
   'ข่าวสาร': 'News',
   'ข้อมูลปัญหา': 'Problem details',
   'ข้อมูลผู้แจ้ง': 'Reporter',
