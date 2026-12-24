@@ -33,6 +33,11 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
+        <!-- Status bar icon for notifications received while the app is closed -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAP_API_KEY}" />
