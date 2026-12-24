@@ -11,13 +11,23 @@ import 'profile_detail_page.dart';
 
 import '../shared/constants/emas_colors.dart';
 import '../shared/l10n/app_language.dart';
+import '../shared/services/profile_photo_service.dart';
+import '../shared/widgets/user_avatar.dart';
 
-/// User profile: avatar picker (local only, not yet persisted), account info, logout [ProfilePage]
+/// User profile: avatar picker, account info, logout [ProfilePage]
 class ProfilePage extends StatefulWidget {
   final VoidCallback onMenuTap;
   final bool isAdmin;
 
-  const ProfilePage({super.key, required this.onMenuTap, this.isAdmin = false});
+  /// Called after the name or photo changes, so the side menu can update
+  final VoidCallback? onProfileChanged;
+
+  const ProfilePage({
+    super.key,
+    required this.onMenuTap,
+    this.isAdmin = false,
+    this.onProfileChanged,
+  });
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -26,9 +36,13 @@ class ProfilePage extends StatefulWidget {
 class _ProfilePageState extends State<ProfilePage> {
   /// ============================== [Controllers & Services] ==============================
   final _imagePicker = ImagePicker();
+  final _photoService = ProfilePhotoService();
 
   /// ============================== [State] ==============================
-  File? _profileImage;
+  /// Photo being uploaded, shown right away [_newPhoto]
+  File? _newPhoto;
+  String? _photoUrl;
+  bool _isSavingPhoto = false;
   String? _firstName;
   String? _lastName;
 
@@ -51,8 +65,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   /// ============================== [Data Loading Logic] ==============================
-  /// Reads users/{uid}.firstName / lastName to build the display name shown
-  /// under the avatar. Same fields written by ProfileDetailPage. [_loadUserName]
+  /// Reads users/{uid}.firstName / lastName / photoUrl for the header. Same fields written by ProfileDetailPage. [_loadUserName]
   Future<void> _loadUserName() async {
     final uid = _user?.uid;
     if (uid == null) return;
@@ -68,6 +81,7 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() {
         _firstName = data['firstName'] as String?;
         _lastName = data['lastName'] as String?;
+        _photoUrl = data['photoUrl'] as String?;
       });
     } catch (e) {
       debugPrint('Load profile name error: $e');
@@ -75,10 +89,10 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   /// ============================== [Image Picker Logic] ==============================
-  /// Pick a profile image from camera / gallery.
-  /// NOTE: only sets local state — never uploaded to Storage or saved to
-  /// Firestore, so it resets on app restart (same gap fixed in ReportService). [_pickProfileImage]
+  /// Pick a profile image from camera / gallery and save it to Firebase.
+  /// If saving fails, the previous photo comes back. [_pickProfileImage]
   Future<void> _pickProfileImage() async {
+    if (_isSavingPhoto) return;
     final source = await _showImageSourceSheet();
     if (source == null) return;
     final picked = await _imagePicker.pickImage(
@@ -87,8 +101,33 @@ class _ProfilePageState extends State<ProfilePage> {
       maxHeight: 512,
       imageQuality: 85,
     );
-    if (picked == null) return;
-    setState(() => _profileImage = File(picked.path));
+    if (picked == null || !mounted) return;
+
+    final photo = File(picked.path);
+    setState(() {
+      _newPhoto = photo;
+      _isSavingPhoto = true;
+    });
+
+    try {
+      final url = await _photoService.savePhoto(photo, previousUrl: _photoUrl);
+      if (!mounted) return;
+      // Keep showing the local file, so the photo does not flicker
+      setState(() => _photoUrl = url);
+      widget.onProfileChanged?.call();
+      _showMessage(tr('บันทึกรูปโปรไฟล์แล้ว'));
+    } catch (e) {
+      debugPrint('Save profile photo error: $e');
+      if (!mounted) return;
+      setState(() => _newPhoto = null);
+      _showMessage(tr('บันทึกรูปโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่'));
+    } finally {
+      if (mounted) setState(() => _isSavingPhoto = false);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Bottom sheet: camera / gallery / cancel [_showImageSourceSheet]
@@ -155,19 +194,11 @@ class _ProfilePageState extends State<ProfilePage> {
                       child: Stack(
                         alignment: Alignment.bottomRight,
                         children: [
-                          CircleAvatar(
+                          UserAvatar(
                             radius: 48,
-                            backgroundColor: Colors.white.withOpacity(0.25),
-                            backgroundImage: _profileImage != null
-                                ? FileImage(_profileImage!)
-                                : null,
-                            child: _profileImage == null
-                                ? const Icon(
-                                    Icons.person,
-                                    color: Colors.white,
-                                    size: 52,
-                                  )
-                                : null,
+                            backgroundColor: Colors.white.withValues(alpha: 0.25),
+                            file: _newPhoto,
+                            photoUrl: _photoUrl,
                           ),
                           Container(
                             width: 28,
@@ -176,11 +207,19 @@ class _ProfilePageState extends State<ProfilePage> {
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
-                              Icons.camera_alt_rounded,
-                              size: 16,
-                              color: emasColor,
-                            ),
+                            child: _isSavingPhoto
+                                ? const Padding(
+                                    padding: EdgeInsets.all(7),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: emasColor,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.camera_alt_rounded,
+                                    size: 16,
+                                    color: emasColor,
+                                  ),
                           ),
                         ],
                       ),
@@ -228,6 +267,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       );
                       // Refresh name in case it was edited on ProfileDetailPage
                       _loadUserName();
+                      widget.onProfileChanged?.call();
                     },
                   ),
                 ],

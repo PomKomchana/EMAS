@@ -145,6 +145,8 @@ const Map<String, String> translationsEn = {
   'เปลี่ยน': 'Change',
   'เปลี่ยนตำแหน่ง': 'Change location',
   'เปลี่ยนรูปโปรไฟล์': 'Change profile photo',
+  'บันทึกรูปโปรไฟล์แล้ว': 'Profile photo saved',
+  'บันทึกรูปโปรไฟล์ไม่สำเร็จ กรุณาลองใหม่': 'Could not save the photo. Please try again.',
   'เพิ่มประกาศ': 'Add announcement',
   'เพิ่มประกาศใหม่': 'Add new',
   'เพิ่มรายการแจ้งปัญหา': 'Add report',

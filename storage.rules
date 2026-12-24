@@ -43,6 +43,14 @@ service firebase.storage {
       allow create: if isOwner(uid) && isAdmin() && validImage();
     }
 
+    // ======== PROFILE PHOTOS ========
+    // Path written by ProfilePhotoService.savePhoto: users/{uid}/{fileName}
+    match /users/{uid}/{fileName} {
+      // Only the owner can read, upload and delete (the old photo is deleted after a change)
+      allow get, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validImage();
+    }
+
     // ======== NEWS / ANNOUNCEMENT IMAGES ========
     // Path written by AdminService._uploadNewsImage: news/{uid}/{fileName}
     match /news/{uid}/{fileName} {
@@ -52,6 +60,6 @@ service firebase.storage {
       allow create: if isOwner(uid) && isAdmin() && validImage();
     }
 
-    // Overwriting, deleting and listing files from the app is denied
+    // Everything else is denied, including overwriting and listing files
   }
 }

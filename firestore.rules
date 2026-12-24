@@ -64,13 +64,13 @@ service cloud.firestore {
       // (admins are set in the Firebase Console)
       allow create: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(
-          ['firstName', 'lastName', 'email', 'phone', 'role', 'createdAt', 'fcmToken'])
+          ['firstName', 'lastName', 'email', 'phone', 'role', 'createdAt', 'fcmToken', 'photoUrl'])
         && request.resource.data.get('role', 'user') == 'user'
         && validProfile();
 
       // Users can edit their own data, except role (blocks self-promotion to admin)
       allow update: if signedIn() && request.auth.uid == uid
-        && changed().hasOnly(['firstName', 'lastName', 'phone', 'fcmToken'])
+        && changed().hasOnly(['firstName', 'lastName', 'phone', 'fcmToken', 'photoUrl'])
         && validProfile();
 
       // Listing all users and deleting accounts from the app is denied
@@ -82,7 +82,8 @@ service cloud.firestore {
           && validText(data.get('lastName', ''), 200)
           && validText(data.get('phone', ''), 50)
           && validText(data.get('email', ''), 320)
-          && validText(data.get('fcmToken', ''), 4096);
+          && validText(data.get('fcmToken', ''), 4096)
+          && validPhotoUrl(data.get('photoUrl', null));
       }
     }
 

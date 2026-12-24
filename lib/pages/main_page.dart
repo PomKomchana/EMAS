@@ -19,6 +19,7 @@ import '../shared/constants/emas_colors.dart';
 import '../shared/constants/map_constants.dart';
 import '../shared/l10n/app_language.dart';
 import '../shared/widgets/motion.dart';
+import '../shared/widgets/user_avatar.dart';
 
 /// App shell: bottom nav (Home/Reports/News/Profile) + drawer (Admin/Emergency)
 /// No AppBar here — each tab that needs one (ReportListPage/AnnouncementPage) owns its own [MainPage]
@@ -41,6 +42,7 @@ class _MainPageState extends State<MainPage> {
   bool _isAdmin = false;
   // Display name shown in the drawer header, built from firstName + lastName [_userName]
   String? _userName;
+  String? _photoUrl;
 
   /// ============================== [Data] ==============================
   /// Bottom nav icons, order: Home / Reports / News / Profile [_navItems]
@@ -60,7 +62,7 @@ class _MainPageState extends State<MainPage> {
   }
 
   /// ============================== [User Data Logic] ==============================
-  /// Reads users/{uid}.role (admin gating) + firstName/lastName (drawer header),
+  /// Reads users/{uid}.role (admin gating) + firstName/lastName/photoUrl (drawer header),
   /// same fields written/read by ProfilePage / ProfileDetailPage. [_loadUserData]
   Future<void> _loadUserData() async {
     try {
@@ -81,8 +83,10 @@ class _MainPageState extends State<MainPage> {
       final lastName = data?['lastName'] as String?;
       final fullName = '${firstName ?? ''} ${lastName ?? ''}'.trim();
 
+      if (!mounted) return;
       setState(() {
         _isAdmin = data?['role'] == 'admin';
+        _photoUrl = data?['photoUrl'] as String?;
         _userName = fullName.isNotEmpty ? fullName : 'ผู้ใช้งาน';
       });
     } catch (e) {
@@ -99,6 +103,7 @@ class _MainPageState extends State<MainPage> {
       drawer: _AppDrawer(
         isAdmin: _isAdmin,
         userName: _userName,
+        photoUrl: _photoUrl,
         onTap: (i) {
           Navigator.pop(context);
           setState(() => _selectedIndex = i);
@@ -135,6 +140,7 @@ class _MainPageState extends State<MainPage> {
           ProfilePage(
             onMenuTap: () => _scaffoldKey.currentState?.openDrawer(),
             isAdmin: _isAdmin,
+            onProfileChanged: _loadUserData,
           ),
         ],
       )),
@@ -165,6 +171,7 @@ class _AppDrawer extends StatelessWidget {
     required this.onEmergency,
     required this.onProfileTap,
     this.userName,
+    this.photoUrl,
   });
 
   final void Function(int) onTap;
@@ -173,6 +180,7 @@ class _AppDrawer extends StatelessWidget {
   final VoidCallback onEmergency;
   final VoidCallback onProfileTap;
   final String? userName;
+  final String? photoUrl;
 
   /// ============================== [Build] ==============================
   @override
@@ -192,10 +200,10 @@ class _AppDrawer extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
                   child: Row(
                     children: [
-                      CircleAvatar(
+                      UserAvatar(
                         radius: 24,
                         backgroundColor: emasColor,
-                        child: const Icon(Icons.person, color: Colors.white, size: 24),
+                        photoUrl: photoUrl,
                       ),
                       const SizedBox(width: 14),
                       Expanded(
