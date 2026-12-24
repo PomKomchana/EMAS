@@ -1,0 +1,57 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // ======== HELPERS ========
+
+    // Whether the user owns the folder
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Whether the user is an admin (role in Firestore users/{uid})
+    function isAdmin() {
+      return request.auth != null &&
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Must be an image under 15 MB
+    // (the app sends no file type, so Android may upload as application/octet-stream)
+    function validImage() {
+      return request.resource.size < 15 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/octet-stream');
+    }
+
+    // ======== USER-SUBMITTED REPORT IMAGES ========
+    // Path written by report/services/report_service.dart: reports/{uid}/{fileName}
+    match /reports/{uid}/{fileName} {
+      // Logged-in users can read
+      allow get: if request.auth != null;
+      // Owners can upload
+      allow create: if isOwner(uid) && validImage();
+    }
+
+    // ======== ADMIN-CREATED REPORT IMAGES ========
+    // Path written by AdminService._uploadImage: reports/admin/{uid}/{fileName}
+    // Separate block because it's one path segment deeper than the block above
+    match /reports/admin/{uid}/{fileName} {
+      // Logged-in users can read
+      allow get: if request.auth != null;
+      // Only admins can upload
+      allow create: if isOwner(uid) && isAdmin() && validImage();
+    }
+
+    // ======== NEWS / ANNOUNCEMENT IMAGES ========
+    // Path written by AdminService._uploadNewsImage: news/{uid}/{fileName}
+    match /news/{uid}/{fileName} {
+      // Logged-in users can read
+      allow get: if request.auth != null;
+      // Only admins can upload
+      allow create: if isOwner(uid) && isAdmin() && validImage();
+    }
+
+    // Overwriting, deleting and listing files from the app is denied
+  }
+}

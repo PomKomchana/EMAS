@@ -1,0 +1,201 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ======== HELPERS ========
+
+    // Whether the user is logged in
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Whether the user is an admin (role in users/{uid})
+    function isAdmin() {
+      return signedIn() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin';
+    }
+
+    // Fields changed by this update
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // Must match ReportStatus in report_constants.dart
+    function validStatus(value) {
+      return value in ['รอดำเนินการ', 'กำลังดำเนินการ', 'เสร็จสิ้น'];
+    }
+
+    // Must match severityLevels in report_constants.dart
+    function validSeverity(value) {
+      return value in ['low', 'medium', 'high', 'none'];
+    }
+
+    // Must be text, no longer than max
+    function validText(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    // Same as validText, but null is allowed
+    function optionalText(value, max) {
+      return value == null || (value is string && value.size() <= max);
+    }
+
+    // Both coordinates must be numbers, or both empty (keeps map pins from breaking)
+    function validLocation(data) {
+      return (data.get('lat', null) == null && data.get('lng', null) == null)
+        || (data.lat is number && data.lat >= -90 && data.lat <= 90
+            && data.lng is number && data.lng >= -180 && data.lng <= 180);
+    }
+
+    // Images must come from Firebase Storage (blocks outside links)
+    function validPhotoUrl(value) {
+      return value == null || (value is string && value.size() <= 2000
+        && value.matches('https://firebasestorage[.]googleapis[.]com/.*'));
+    }
+
+    // ======== USERS ========
+    match /users/{uid} {
+
+      // Users can read their own data
+      allow get: if signedIn() && request.auth.uid == uid;
+
+      // Users can create their own account, but only with role 'user'
+      // (admins are set in the Firebase Console)
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+          ['firstName', 'lastName', 'email', 'phone', 'role', 'createdAt', 'fcmToken'])
+        && request.resource.data.get('role', 'user') == 'user'
+        && validProfile();
+
+      // Users can edit their own data, except role (blocks self-promotion to admin)
+      allow update: if signedIn() && request.auth.uid == uid
+        && changed().hasOnly(['firstName', 'lastName', 'phone', 'fcmToken'])
+        && validProfile();
+
+      // Listing all users and deleting accounts from the app is denied
+
+      // Validates profile data
+      function validProfile() {
+        let data = request.resource.data;
+        return validText(data.get('firstName', ''), 200)
+          && validText(data.get('lastName', ''), 200)
+          && validText(data.get('phone', ''), 50)
+          && validText(data.get('email', ''), 320)
+          && validText(data.get('fcmToken', ''), 4096);
+      }
+    }
+
+    // ======== REPORTS ========
+    match /reports/{reportId} {
+
+      // Logged-in users can read reports
+      allow read: if signedIn();
+
+      // Logged-in users can create reports (user or admin version)
+      allow create: if validReport() && (userReport() || adminReport());
+
+      // Only admins can edit reports, and only these fields
+      allow update: if isAdmin()
+        && changed().hasOnly(['status', 'severity', 'adminNote', 'imageUrl', 'updatedAt'])
+        && (!('status' in changed()) || validStatus(request.resource.data.status))
+        && (!('severity' in changed()) || validSeverity(request.resource.data.severity))
+        && optionalText(request.resource.data.get('adminNote', null), 2000);
+
+      // Only admins can delete reports
+      allow delete: if isAdmin();
+
+      // Validates the data every report must have
+      function validReport() {
+        let data = request.resource.data;
+        return signedIn()
+          && data.createdAt == request.time
+          && validText(data.description, 2000)
+          && validText(data.building, 300)
+          && validText(data.floor, 100)
+          && validText(data.room, 100)
+          && validText(data.dateTime, 100)
+          && validLocation(data)
+          && validPhotoUrl(data.get('imageUrl', null));
+      }
+
+      // From ReportForm: createdBy must match the user's own uid (blocks fake reports)
+      // Always starts as pending, and users cannot set severity
+      function userReport() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(
+            ['dateTime', 'building', 'floor', 'room', 'description', 'status',
+             'lat', 'lng', 'imageUrl', 'createdBy', 'createdAt'])
+          && data.createdBy == request.auth.uid
+          && data.status == 'รอดำเนินการ';
+      }
+
+      // From AdminReportForm: admins only, with createdBy set to 'admin'
+      function adminReport() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(
+            ['dateTime', 'username', 'building', 'floor', 'room', 'description', 'severity',
+             'status', 'lat', 'lng', 'imageUrl', 'createdBy', 'createdAt'])
+          && validText(data.username, 200)
+          && data.createdBy == 'admin'
+          && validStatus(data.status)
+          && validSeverity(data.severity)
+          && isAdmin();
+      }
+    }
+
+    // ======== REPORTER CONTACT ========
+    // Name and phone, kept apart from the report because all users can read reports
+    match /reports/{reportId}/private/contact {
+
+      // Only the reporter and admins can read
+      allow get: if signedIn() && (isAdmin()
+        || get(/databases/$(database)/documents/reports/$(reportId)).data.createdBy == request.auth.uid);
+
+      // Saved together with the user's own report
+      allow create: if signedIn() && validContact()
+        && getAfter(/databases/$(database)/documents/reports/$(reportId)).data.createdBy == request.auth.uid;
+
+      // Only admins can delete (together with the report)
+      allow delete: if isAdmin();
+
+      // Validates contact data
+      function validContact() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['username', 'phone'])
+          && validText(data.username, 200)
+          && validText(data.phone, 50);
+      }
+    }
+
+    // ======== NEWS ========
+    match /news/{newsId} {
+
+      // All logged-in users can read news
+      allow read: if signedIn();
+
+      // Only admins can add news
+      allow create: if isAdmin() && validNews()
+        && request.resource.data.keys().hasOnly(
+          ['title', 'content', 'link', 'imageUrl', 'createdAt', 'updatedAt']);
+
+      // Only admins can edit news
+      allow update: if isAdmin() && validNews()
+        && changed().hasOnly(['title', 'content', 'link', 'imageUrl', 'updatedAt']);
+
+      // Only admins can delete news
+      allow delete: if isAdmin();
+
+      // Validates news data
+      function validNews() {
+        let data = request.resource.data;
+        return validText(data.title, 300)
+          && optionalText(data.get('content', null), 10000)
+          && optionalText(data.get('link', null), 2000)
+          && optionalText(data.get('imageUrl', null), 2000);
+      }
+    }
+
+    // All other paths are denied
+  }
+}
